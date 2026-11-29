@@ -1,70 +1,69 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\Models\Pengadaan;
 use App\Models\Barang;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class PengadaanController extends Controller
 {
     // Menampilkan daftar riwayat pengadaan
     public function index()
     {
-        // Jika Admin, lihat semua data. Jika Staff, lihat datanya sendiri.
-        if (Auth::user()->role->nama_role == 'Admin') {
-            $pengadaan = Pengadaan::with(['user', 'barang'])->get();
+        if (Auth::user()->role->nama_role === 'Admin') {
+            $pengadaan = Pengadaan::with(['user', 'barang'])->latest()->paginate(10);
         } else {
-            $pengadaan = Pengadaan::with(['user', 'barang'])->where('user_id', Auth::id())->get();
+            $pengadaan = Pengadaan::with(['user', 'barang'])
+                ->where('user_id', Auth::id())
+                ->latest()
+                ->paginate(10);
         }
-        
+
         return view('pengadaan.index', compact('pengadaan'));
     }
 
-    // Form pengajuan pengadaan (Staff)
+    // Form pengajuan pengadaan (Dijaga middleware role:Staff -> 403 jika bukan Staff)
     public function create()
     {
-        if (Auth::user()->role->nama_role !== 'Staff') {
-            return redirect()->route('pengadaan.index')->withErrors('Akses Ditolak: Admin tidak perlu mengajukan barang.');
-        }
-        $barang = Barang::all();
+        $barang = Barang::orderBy('nama_barang')->get();
         return view('pengadaan.create', compact('barang'));
     }
 
     // Menyimpan pengajuan baru
     public function store(Request $request)
     {
-        if (Auth::user()->role->nama_role !== 'Staff') {
-            return redirect()->route('pengadaan.index')->withErrors('Akses Ditolak: Admin tidak perlu mengajukan barang.');
-        }
         $request->validate([
             'barang_id' => 'required|exists:barang,id',
-            'jumlah' => 'required|integer|min:1',
-            'alasan' => 'required|string'
+            'jumlah'    => 'required|integer|min:1',
+            'alasan'    => 'required|string',
         ]);
 
         Pengadaan::create([
-            'user_id' => Auth::id(),
+            'user_id'   => Auth::id(),
             'barang_id' => $request->barang_id,
-            'jumlah' => $request->jumlah,
-            'alasan' => $request->alasan,
-            'status' => 'pending' 
+            'jumlah'    => $request->jumlah,
+            'alasan'    => $request->alasan,
+            'status'    => 'pending',
         ]);
 
         return redirect()->route('pengadaan.index')->with('success', 'Pengajuan berhasil dikirim.');
     }
 
-    // Fungsi khusus Admin: Setujui dan tambah stok
+    // Fungsi khusus Admin: Setujui dan tambah stok secara atomik
     public function approve($id)
     {
         $pengadaan = Pengadaan::findOrFail($id);
-        
-        if ($pengadaan->status == 'pending') {
-            $pengadaan->update(['status' => 'approved']);
-            
-            // Tambah stok ke tabel barang
-            $barang = Barang::findOrFail($pengadaan->barang_id);
-            $barang->increment('stok', $pengadaan->jumlah);
+
+        if ($pengadaan->status === 'pending') {
+            DB::transaction(function () use ($pengadaan) {
+                $pengadaan->update(['status' => 'approved']);
+
+                $barang = Barang::findOrFail($pengadaan->barang_id);
+                $barang->increment('stok', $pengadaan->jumlah);
+            });
         }
 
         return redirect()->route('pengadaan.index')->with('success', 'Pengajuan disetujui. Stok otomatis bertambah.');
@@ -74,8 +73,8 @@ class PengadaanController extends Controller
     public function reject($id)
     {
         $pengadaan = Pengadaan::findOrFail($id);
-        
-        if ($pengadaan->status == 'pending') {
+
+        if ($pengadaan->status === 'pending') {
             $pengadaan->update(['status' => 'rejected']);
         }
 

@@ -1,19 +1,36 @@
 <?php
+
 namespace App\Models;
 
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
 
-class User extends Authenticatable // Mewarisi class Authenticatable (Inheritance)
+class User extends Authenticatable
 {
-    use Notifiable;
+    protected $table = 'users';
 
-    protected $fillable = ['nama', 'email', 'password', 'role_id'];
-    protected $hidden = ['password']; // Encapsulation: menyembunyikan password
+    protected $fillable = [
+        'role_id',
+        'nama',
+        'email',
+        'password'
+    ];
 
-    // Relasi: User memiliki 1 Role (BelongsTo)
+    protected $hidden = [
+        'password'
+    ];
+
     public function role()
     {
-        return $this->belongsTo(Role::class);
+        return $this->belongsTo(Role::class, 'role_id');
+    }
+
+    public function peminjaman()
+    {
+        return $this->hasMany(Peminjaman::class, 'user_id');
+    }
+
+    public function reservasiRuangan()
+    {
+        return $this->hasMany(ReservasiRuangan::class, 'user_id');
     }
 }

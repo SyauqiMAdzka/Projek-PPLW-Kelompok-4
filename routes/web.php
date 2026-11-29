@@ -4,34 +4,73 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BarangController;
 use App\Http\Controllers\PengadaanController;
+use App\Http\Controllers\KategoriBarangController;
 
-// Arahkan otomatis ke login
-Route::get('/', function () {
-    return redirect()->route('login');
+// Halaman login
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])
+        ->name('login');
+
+    Route::post('/login', [AuthController::class, 'login'])
+        ->name('login.process');
 });
 
-// Middleware Guest (Untuk yang belum login)
-Route::middleware(['guest'])->group(function () {
-    Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
-    Route::post('/login', [AuthController::class, 'login']);
-    
-    Route::get('/register', [AuthController::class, 'showRegisterForm'])->name('register');
-    Route::post('/register', [AuthController::class, 'register']);
-});
+// Halaman setelah login
+Route::middleware('auth')->group(function () {
 
-// Middleware Auth (Untuk yang sudah login)
-Route::middleware(['auth'])->group(function () {
-    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-    
+    Route::post('/logout', [AuthController::class, 'logout'])
+        ->name('logout');
+
     Route::get('/dashboard', function () {
         return view('dashboard');
     })->name('dashboard');
 
-    // Routing CRUD Resource standar
-    Route::resource('barang', BarangController::class);
-    Route::resource('pengadaan', PengadaanController::class);
+});
 
-    // Routing khusus aksi Approval
-    Route::put('/pengadaan/{id}/approve', [PengadaanController::class, 'approve'])->name('pengadaan.approve');
-    Route::put('/pengadaan/{id}/reject', [PengadaanController::class, 'reject'])->name('pengadaan.reject');
+// Route untuk pengunjung yang belum login
+Route::middleware('guest')->group(function () {
+
+    Route::get('/login', [AuthController::class, 'showLogin'])
+        ->name('login');
+
+    Route::post('/login', [AuthController::class, 'login'])
+        ->name('login.process');
+
+});
+
+// Route untuk semua pengguna yang sudah login
+Route::middleware('auth')->group(function () {
+
+    Route::post('/logout', [AuthController::class, 'logout'])
+        ->name('logout');
+
+    Route::get('/dashboard', function () {
+        return view('dashboard');
+    })->name('dashboard');
+
+    // Khusus Admin
+   // Dashboard Admin
+Route::middleware('role:Admin')->prefix('admin')->group(function () {
+
+    Route::get('/dashboard', function () {
+        return view('admin.dashboard');
+    })->name('admin.dashboard');
+
+    Route::get('/barang', [BarangController::class, 'index'])
+        ->name('barang.index');
+
+    Route::get('/kategori-barang', [KategoriBarangController::class, 'index'])
+    ->name('kategori.index');
+
+});
+
+// Dashboard Staff
+Route::middleware('role:Staff')->prefix('staff')->group(function () {
+
+    Route::get('/dashboard', function () {
+        return view('staff.dashboard');
+    })->name('staff.dashboard');
+
+});
+
 });
