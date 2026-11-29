@@ -36,7 +36,12 @@
         <div class="card shadow-sm">
             <div class="card-body">
                 <h5>Data Ruangan</h5>
-                <p>Kelola ruangan kantor.</p>
+                <p>Kelola data ruangan kantor.</p>
+
+                <a href="{{ route('ruangan.index') }}"
+                    class="btn btn-primary">
+                    Data Ruangan
+                </a>
             </div>
         </div>
     </div>
