@@ -28,6 +28,10 @@
         <div class="card shadow-sm">
             <div class="card-body">
                 <h5>Reservasi Ruangan</h5>
+                <a href="{{ route('staff.reservasi.index') }}"
+                    class="btn btn-success">
+                    Reservasi Ruangan
+                </a>
                 <p>Ajukan penggunaan ruangan kantor.</p>
             </div>
         </div>

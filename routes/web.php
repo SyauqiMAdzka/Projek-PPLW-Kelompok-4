@@ -5,7 +5,8 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BarangController;
 use App\Http\Controllers\PengadaanController;
 use App\Http\Controllers\KategoriBarangController;
-  use App\Http\Controllers\RuanganController;
+use App\Http\Controllers\RuanganController;
+use App\Http\Controllers\ReservasiRuanganController;
 
 // Halaman login
 Route::middleware('guest')->group(function () {
@@ -98,6 +99,19 @@ Route::middleware('role:Admin')->prefix('admin')->group(function () {
 
     Route::delete('/ruangan/{id}', [RuanganController::class, 'destroy'])
     ->name('ruangan.destroy');
+
+    Route::middleware('role:Admin')->prefix('admin')->name('admin.')->group(function () {
+
+    Route::get('/reservasi', [ReservasiRuanganController::class, 'adminIndex'])
+        ->name('reservasi.index');
+
+    Route::get('/reservasi/{id}', [ReservasiRuanganController::class, 'adminShow'])
+        ->name('reservasi.show');
+
+    Route::post('/reservasi/{id}/keputusan', [ReservasiRuanganController::class, 'keputusan'])
+        ->name('reservasi.keputusan');
+
+});
 });
 
 // Dashboard Staff
@@ -106,6 +120,19 @@ Route::middleware('role:Staff')->prefix('staff')->group(function () {
     Route::get('/dashboard', function () {
         return view('staff.dashboard');
     })->name('staff.dashboard');
+
+    Route::middleware('role:Staff')->prefix('staff')->name('staff.')->group(function () {
+
+    Route::get('/reservasi', [ReservasiRuanganController::class, 'index'])
+        ->name('reservasi.index');
+
+    Route::get('/reservasi/create', [ReservasiRuanganController::class, 'create'])
+        ->name('reservasi.create');
+
+    Route::post('/reservasi', [ReservasiRuanganController::class, 'store'])
+        ->name('reservasi.store');
+
+});
 
 });
 

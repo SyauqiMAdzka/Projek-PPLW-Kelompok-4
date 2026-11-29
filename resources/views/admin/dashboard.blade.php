@@ -50,10 +50,15 @@
         <div class="card shadow-sm">
             <div class="card-body">
                 <h5>Persetujuan</h5>
+                <a href="{{ route('admin.reservasi.index') }}"
+                    class="btn btn-primary">
+                    Kelola Reservasi Ruangan
+                </a>
                 <p>Periksa pengajuan peminjaman dan reservasi.</p>
             </div>
         </div>
     </div>
+
 
 </div>
 
