@@ -15,17 +15,6 @@ Route::middleware('guest')->group(function () {
         ->name('login.process');
 });
 
-// Halaman setelah login
-Route::middleware('auth')->group(function () {
-
-    Route::post('/logout', [AuthController::class, 'logout'])
-        ->name('logout');
-
-    Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
-
-});
 
 // Route untuk pengunjung yang belum login
 Route::middleware('guest')->group(function () {
@@ -61,6 +50,22 @@ Route::middleware('role:Admin')->prefix('admin')->group(function () {
 
     Route::get('/kategori-barang', [KategoriBarangController::class, 'index'])
     ->name('kategori.index');
+
+    Route::get('/kategori-barang/create', [KategoriBarangController::class, 'create'])
+        ->name('kategori.create');
+
+    Route::post('/kategori-barang', [KategoriBarangController::class, 'store'])
+        ->name('kategori.store');
+
+    Route::get('/kategori-barang/{id}/edit', [KategoriBarangController::class, 'edit'])
+        ->name('kategori.edit');
+
+    Route::put('/kategori-barang/{id}', [KategoriBarangController::class, 'update'])
+        ->name('kategori.update');
+
+    Route::delete('/kategori-barang/{id}', [KategoriBarangController::class, 'destroy'])
+        ->name('kategori.destroy');
+
 
 });
 
