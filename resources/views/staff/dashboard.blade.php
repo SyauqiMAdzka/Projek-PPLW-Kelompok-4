@@ -20,6 +20,9 @@
             <div class="card-body">
                 <h5>Peminjaman Barang</h5>
                 <p>Ajukan peminjaman barang kantor.</p>
+                <a href="{{ route('staff.peminjaman.create') }}" class="btn btn-success btn-sm">
+                    Ajukan Peminjaman
+                </a>
             </div>
         </div>
     </div>
