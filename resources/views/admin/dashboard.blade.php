@@ -46,6 +46,9 @@
             <div class="card-body">
                 <h5>Persetujuan</h5>
                 <p>Periksa pengajuan peminjaman dan reservasi.</p>
+                <a href="{{ route('admin.peminjaman.index') }}" class="btn btn-primary btn-sm">
+                    Persetujuan Peminjaman
+                </a>
             </div>
         </div>
     </div>

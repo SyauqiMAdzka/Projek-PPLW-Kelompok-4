@@ -19,8 +19,11 @@
     @auth
         <nav>
             <a href="{{ route('dashboard') }}">Dashboard</a>
-            <a href="{{ route('barang.index') }}">Barang</a>
-            <a href="{{ route('pengadaan.index') }}">Pengadaan</a>
+            @if(auth()->user()->role->nama_role == 'Admin')
+                <a href="{{ route('barang.index') }}">Barang</a>
+            @else
+                <a href="{{ route('staff.peminjaman.index') }}">Peminjaman</a>
+            @endif
             <form action="{{ route('logout') }}" method="POST" style="display:inline; float:right;">
                 @csrf
                 <button type="submit" style="background:none; border:none; color:white; cursor:pointer;">Logout ({{ auth()->user()->nama }})</button>
