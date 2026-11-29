@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const isPasswordHidden = passwordInput.type === 'password';
             passwordInput.type = isPasswordHidden ? 'text' : 'password';
             togglePassword.textContent = isPasswordHidden ? 'Hide' : 'Show';
-            togglePassword.setAttribute('aria-pressed', String(isPasswordHidden));
+            togglePassword.setAttribute('aria-pressed', String(sPasswordHidden));
 
         });
 
@@ -71,4 +71,4 @@ if (timer) {
     }, 1000);
 
 }
-    
+
