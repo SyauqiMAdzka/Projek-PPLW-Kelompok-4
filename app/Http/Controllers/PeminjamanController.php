@@ -48,14 +48,10 @@ class PeminjamanController extends Controller
             ->groupBy('barang_id')
             ->contains(function ($details) {
                 $barang = $details->first()->barang;
-                $tanggalMulaiKebutuhan = $details->pluck('tanggal_pinjam')->unique();
-                $jumlahPuncakDiminta = $tanggalMulaiKebutuhan->max(function ($tanggal) use ($details) {
-                    return $details
-                        ->filter(fn ($detail) => $detail->tanggal_pinjam <= $tanggal && $detail->tanggal_kembali >= $tanggal)
-                        ->sum('jumlah');
-                });
 
-                return $jumlahPuncakDiminta > $barang->stok_tersedia;
+                $jumlahDiminta = $details->sum('jumlah');
+
+                return $jumlahDiminta > $barang->stok_tersedia;
             });
 
         return view('admin.peminjaman.show', compact('peminjaman', 'batasSerahTerima', 'adaKekuranganStok'));
@@ -362,12 +358,7 @@ class PeminjamanController extends Controller
                         $barang = Barang::whereKey($barangId)
                             ->lockForUpdate()
                             ->firstOrFail();
-                        $tanggalMulaiKebutuhan = $details->pluck('tanggal_pinjam')->unique();
-                        $jumlahPuncakDiminta = $tanggalMulaiKebutuhan->max(function ($tanggal) use ($details) {
-                            return $details
-                                ->filter(fn ($detail) => $detail->tanggal_pinjam <= $tanggal && $detail->tanggal_kembali >= $tanggal)
-                                ->sum('jumlah');
-                        });
+                            $jumlahPuncakDiminta = $details->sum('jumlah');
 
                         if ($jumlahPuncakDiminta > $barang->stok_tersedia) {
                             $adaKekuranganStok = true;
@@ -546,8 +537,6 @@ class PeminjamanController extends Controller
                 $peminjaman->detailPeminjaman()->create([
                     'barang_id' => $detail['barang_id'],
                     'jumlah' => $detail['jumlah'],
-                    'tanggal_pinjam' => $detail['tanggal_pinjam'],
-                    'tanggal_kembali' => $detail['tanggal_kembali'],
                 ]);
             }
         });
