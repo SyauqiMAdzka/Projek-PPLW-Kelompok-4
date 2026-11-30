@@ -4,10 +4,6 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BarangController;
 use App\Http\Controllers\GuestController;
 use App\Http\Controllers\KategoriBarangController;
-use App\Http\Controllers\PeminjamanController;
-use Illuminate\Support\Facades\Route;
-
-Route::get('/', fn () => redirect()->route('login'));
 
 // Halaman login
 Route::middleware('guest')->group(function () {
@@ -47,8 +43,8 @@ Route::middleware('auth')->group(function () {
     });
 
     // Khusus Admin
-    // Dashboard Admin
-    Route::middleware('role:Admin')->prefix('admin')->group(function () {
+   // Dashboard Admin
+Route::middleware('role:Admin')->prefix('admin')->group(function () {
 
         Route::get('/dashboard', function () {
             return view('admin.dashboard');
@@ -75,25 +71,8 @@ Route::middleware('auth')->group(function () {
         Route::delete('/kategori-barang/{id}', [KategoriBarangController::class, 'destroy'])
             ->name('kategori.destroy');
 
-        Route::get('/peminjaman', [PeminjamanController::class, 'adminIndex'])
-            ->name('admin.peminjaman.index');
 
-        Route::get('/peminjaman/{peminjaman}', [PeminjamanController::class, 'adminShow'])
-            ->name('admin.peminjaman.show');
-
-        Route::post('/peminjaman/{peminjaman}/approve', [PeminjamanController::class, 'approve'])
-            ->name('admin.peminjaman.approve');
-
-        Route::post('/peminjaman/{peminjaman}/reject', [PeminjamanController::class, 'reject'])
-            ->name('admin.peminjaman.reject');
-
-        Route::post('/peminjaman/{peminjaman}/serah-terima', [PeminjamanController::class, 'serahTerima'])
-            ->name('admin.peminjaman.serah-terima');
-
-        Route::post('/peminjaman/{peminjaman}/pengembalian', [PeminjamanController::class, 'pengembalian'])
-            ->name('admin.peminjaman.pengembalian');
-
-    });
+});
 
     // Dashboard Staff
     Route::middleware('role:Staff')->prefix('staff')->group(function () {
@@ -102,18 +81,6 @@ Route::middleware('auth')->group(function () {
             return view('staff.dashboard');
         })->name('staff.dashboard');
 
-        Route::get('/peminjaman', [PeminjamanController::class, 'index'])
-            ->name('staff.peminjaman.index');
-
-        Route::get('/peminjaman/create', [PeminjamanController::class, 'create'])
-            ->name('staff.peminjaman.create');
-
-        Route::get('/peminjaman/{peminjaman}', [PeminjamanController::class, 'staffShow'])
-            ->name('staff.peminjaman.show');
-
-        Route::post('/peminjaman', [PeminjamanController::class, 'store'])
-            ->name('staff.peminjaman.store');
-
-    });
+});
 
 });

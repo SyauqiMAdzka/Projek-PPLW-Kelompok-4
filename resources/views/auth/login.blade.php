@@ -20,7 +20,7 @@
                 <div class="card-body p-4">
 
                     <h3 class="text-center mb-2">
-                        Sistem Inventaris
+                        OffseT
                     </h3>
 
                     <p class="text-center text-muted mb-4">

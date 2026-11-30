@@ -36,7 +36,12 @@
         <div class="card shadow-sm">
             <div class="card-body">
                 <h5>Data Ruangan</h5>
-                <p>Kelola ruangan kantor.</p>
+                <p>Kelola data ruangan kantor.</p>
+
+                <a href="{{ route('ruangan.index') }}"
+                    class="btn btn-primary">
+                    Data Ruangan
+                </a>
             </div>
         </div>
     </div>
@@ -45,6 +50,10 @@
         <div class="card shadow-sm">
             <div class="card-body">
                 <h5>Persetujuan</h5>
+                <a href="{{ route('admin.reservasi.index') }}"
+                    class="btn btn-primary">
+                    Kelola Reservasi Ruangan
+                </a>
                 <p>Periksa pengajuan peminjaman dan reservasi.</p>
                 <a href="{{ route('admin.peminjaman.index') }}" class="btn btn-primary btn-sm">
                     Persetujuan Peminjaman
@@ -52,6 +61,7 @@
             </div>
         </div>
     </div>
+
 
 </div>
 
