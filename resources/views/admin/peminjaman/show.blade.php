@@ -56,6 +56,7 @@
                 <tr>
                     <th>Barang</th>
                     <th>Jumlah</th>
+                    <th>Jadwal pinjam</th>
                     <th>Stok Tersedia Saat Ini</th>
                 </tr>
             </thead>
@@ -64,6 +65,7 @@
                     <tr>
                         <td>{{ $detail->barang->nama_barang }}</td>
                         <td>{{ $detail->jumlah }}</td>
+                        <td>{{ $detail->tanggal_pinjam }} s/d {{ $detail->tanggal_kembali }}</td>
                         <td>{{ $detail->barang->stok_tersedia }}</td>
                     </tr>
                 @endforeach
@@ -71,13 +73,20 @@
         </table>
 
         @if($peminjaman->status === 'Menunggu')
+            @if($adaKekuranganStok)
+                <div class="alert alert-warning mt-3">
+                    Ada barang yang stoknya belum mencukupi. Persetujuan dapat dilanjutkan setelah konfirmasi dengan Staff,
+                    tetapi catatan konfirmasi wajib diisi. Barang dapat diserahkan bertahap sesuai stok yang tersedia.
+                </div>
+            @endif
             <div class="row g-3 mt-2">
                 <div class="col-md-6">
                     <form action="{{ route('admin.peminjaman.approve', $peminjaman) }}" method="POST">
                         @csrf
-                        <label for="catatan-setuju" class="form-label">Catatan (opsional)</label>
+                        <label for="catatan-setuju" class="form-label">Catatan persetujuan</label>
                         <textarea id="catatan-setuju" name="catatan" class="form-control mb-2"
-                                  rows="3">{{ old('catatan') }}</textarea>
+                                  rows="3" placeholder="Jika stok kurang, catat konfirmasi dengan Staff."
+                                  >{{ old('catatan') }}</textarea>
                         <button type="submit" class="btn btn-success">Setujui</button>
                     </form>
                 </div>
@@ -95,10 +104,17 @@
             @if($persetujuan = $peminjaman->persetujuanPeminjaman->first())
                 <div class="alert alert-secondary mt-3">
                     Disetujui oleh {{ $persetujuan->admin->nama }} pada {{ $persetujuan->diproses_at }}.
+                    @if($persetujuan->catatan)
+                        <br>Catatan: {{ $persetujuan->catatan }}
+                    @endif
                 </div>
             @endif
 
             <h5 class="mt-3">Serah Terima Bertahap</h5>
+            <p class="text-muted">
+                Tenggat penyerahan seluruh barang: <strong>{{ $batasSerahTerima }}</strong>
+                (tanggal pinjam paling awal pada detail pengajuan).
+            </p>
             <form action="{{ route('admin.peminjaman.serah-terima', $peminjaman) }}" method="POST">
                 @csrf
                 @foreach($peminjaman->detailPeminjaman as $index => $detail)
@@ -119,8 +135,7 @@
                             <div class="col-md-4">
                                 <input type="number" class="form-control"
                                        name="detail[{{ $index }}][jumlah_diserahkan]"
-                                       min="1" max="{{ $jumlahBelumDiserahkan }}"
-                                       required>
+                                       min="1" max="{{ $jumlahBelumDiserahkan }}">
                             </div>
                         </div>
                     @endif
@@ -156,21 +171,23 @@
                                            name="detail[{{ $fieldIndex }}][detail_serah_terima_id]"
                                            value="{{ $detail->id }}">
                                 </div>
-                                <div class="col-md-3">
-                                    <label class="form-label">Jumlah kembali</label>
-                                    <input type="number" class="form-control"
-                                           name="detail[{{ $fieldIndex }}][jumlah_dikembalikan]"
-                                           min="1" max="{{ $jumlahBelumDikembalikan }}">
-                                </div>
-                                <div class="col-md-4">
-                                    <label class="form-label">Kondisi</label>
-                                    <select class="form-select"
-                                            name="detail[{{ $fieldIndex }}][kondisi_kembali]">
-                                        <option value="">-- Pilih kondisi --</option>
-                                        @foreach(['Baik', 'Rusak Ringan', 'Rusak Berat', 'Hilang'] as $kondisi)
-                                            <option value="{{ $kondisi }}">{{ $kondisi }}</option>
+                                <div class="col-md-7">
+                                    <div class="row g-2">
+                                        @foreach([
+                                            'baik' => 'Baik',
+                                            'rusak_ringan' => 'Rusak ringan',
+                                            'rusak_berat' => 'Rusak berat',
+                                            'hilang' => 'Hilang',
+                                        ] as $conditionKey => $conditionLabel)
+                                            <div class="col-6 col-lg-3">
+                                                <label class="form-label">{{ $conditionLabel }}</label>
+                                                <input type="number" class="form-control"
+                                                       name="detail[{{ $fieldIndex }}][jumlah_{{ $conditionKey }}]"
+                                                       min="0" max="{{ $jumlahBelumDikembalikan }}"
+                                                       value="0">
+                                            </div>
                                         @endforeach
-                                    </select>
+                                    </div>
                                 </div>
                             </div>
                         @endif
@@ -186,15 +203,21 @@
 
         @if($peminjaman->serahTerima->isNotEmpty())
             <h5 class="mt-4">Riwayat Serah Terima</h5>
-            <ul>
-                @foreach($peminjaman->serahTerima as $serahTerima)
+            @foreach($peminjaman->serahTerima as $serahTerima)
+                <p class="mb-1">
+                    Dicatat oleh {{ $serahTerima->admin->nama }} pada {{ $serahTerima->tanggal_serah }}
+                    @if($serahTerima->catatan)
+                        — {{ $serahTerima->catatan }}
+                    @endif
+                </p>
+                <ul>
                     @foreach($serahTerima->detailSerahTerima as $detail)
                         <li>{{ $detail->detailPeminjaman->barang->nama_barang }}:
                             {{ $detail->jumlah_diserahkan }} diserahkan pada {{ $serahTerima->tanggal_serah }}
                         </li>
                     @endforeach
-                @endforeach
-            </ul>
+                </ul>
+            @endforeach
         @endif
 
         @if($peminjaman->pengembalian->isNotEmpty())

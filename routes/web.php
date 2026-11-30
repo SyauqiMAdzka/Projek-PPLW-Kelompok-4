@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BarangController;
+use App\Http\Controllers\GuestController;
 use App\Http\Controllers\KategoriBarangController;
 use App\Http\Controllers\PeminjamanController;
 use Illuminate\Support\Facades\Route;
@@ -15,16 +16,12 @@ Route::middleware('guest')->group(function () {
 
     Route::post('/login', [AuthController::class, 'login'])
         ->name('login.process');
-});
 
-// Route untuk pengunjung yang belum login
-Route::middleware('guest')->group(function () {
+    Route::get('/register', [AuthController::class, 'showRegister'])
+        ->name('register');
 
-    Route::get('/login', [AuthController::class, 'showLogin'])
-        ->name('login');
-
-    Route::post('/login', [AuthController::class, 'login'])
-        ->name('login.process');
+    Route::post('/register', [AuthController::class, 'register'])
+        ->name('register.process');
 
 });
 
@@ -37,6 +34,17 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', function () {
         return view('dashboard');
     })->name('dashboard');
+
+    Route::middleware('role:Guest')->prefix('guest')->group(function () {
+        Route::get('/dashboard', [GuestController::class, 'dashboard'])
+            ->name('guest.dashboard');
+
+        Route::get('/barang', [GuestController::class, 'barang'])
+            ->name('guest.barang');
+
+        Route::get('/ruangan', [GuestController::class, 'ruangan'])
+            ->name('guest.ruangan');
+    });
 
     // Khusus Admin
     // Dashboard Admin
@@ -99,6 +107,9 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/peminjaman/create', [PeminjamanController::class, 'create'])
             ->name('staff.peminjaman.create');
+
+        Route::get('/peminjaman/{peminjaman}', [PeminjamanController::class, 'staffShow'])
+            ->name('staff.peminjaman.show');
 
         Route::post('/peminjaman', [PeminjamanController::class, 'store'])
             ->name('staff.peminjaman.store');

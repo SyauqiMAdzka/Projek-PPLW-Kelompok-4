@@ -18,6 +18,8 @@
             <li><a href="{{ route('barang.index') }}">Lihat Ketersediaan Barang</a></li>
             <li><a href="{{ route('staff.peminjaman.create') }}">Ajukan Peminjaman Barang</a></li>
             <li><a href="{{ route('staff.peminjaman.index') }}">Riwayat Peminjaman Saya</a></li>
+        @elseif(auth()->user()->role->nama_role == 'Guest')
+            <li><a href="{{ route('guest.dashboard') }}">Mode Tamu (Baca Saja)</a></li>
         @endif
     </ul>
 @endsection
