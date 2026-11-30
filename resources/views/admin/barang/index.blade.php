@@ -6,10 +6,28 @@
 
 <h3>Data Barang</h3>
 
-<a href="{{ route('admin.dashboard') }}"
-   class="btn btn-secondary mb-3">
-    Kembali
-</a>
+@if(session('success'))
+    <div class="alert alert-success">
+        {{ session('success') }}
+    </div>
+@endif
+
+@if(session('error'))
+    <div class="alert alert-danger">
+        {{ session('error') }}
+    </div>
+@endif
+
+<div class="mb-3">
+    <a href="{{ route('admin.dashboard') }}" class="btn btn-secondary">
+        Kembali
+    </a>
+
+    <a href="{{ route('barang.create') }}" class="btn btn-primary">
+        + Tambah Barang
+    </a>
+</div>
+
 
 <div class="card shadow-sm">
     <div class="card-body">
@@ -24,6 +42,7 @@
                     <th>Stok Total</th>
                     <th>Stok Tersedia</th>
                     <th>Kondisi</th>
+                    <th>Aksi</th>
                 </tr>
             </thead>
 
@@ -37,10 +56,29 @@
                     <td>{{ $b->stok_total }}</td>
                     <td>{{ $b->stok_tersedia }}</td>
                     <td>{{ $b->kondisi }}</td>
+                    <td>
+                    <a href="{{ route('barang.edit', $b->id) }}"
+                        class="btn btn-warning btn-sm">
+                        Edit
+                    </a>
+
+                    <form action="{{ route('barang.destroy', $b->id) }}"
+                        method="POST"
+                        class="d-inline"
+                        onsubmit="return confirm('Yakin ingin menghapus barang ini?')">
+
+                        @csrf
+                        @method('DELETE')
+
+                        <button type="submit" class="btn btn-danger btn-sm">
+                            Hapus
+                        </button>
+                    </form>
+                </td>
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="7" class="text-center">
+                    <td colspan="8" class="text-center">
                         Belum ada data barang.
                     </td>
                 </tr>
