@@ -9,6 +9,7 @@ use App\Models\Role;
 use App\Models\SerahTerima;
 use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
@@ -49,6 +50,16 @@ class PeminjamanSubmissionTest extends TestCase
             $table->string('kondisi')->default('Baik');
         });
 
+        Schema::create('ruangan', function (Blueprint $table) {
+            $table->id();
+            $table->string('kode_ruangan')->unique();
+            $table->string('nama_ruangan');
+            $table->string('lokasi');
+            $table->integer('kapasitas');
+            $table->text('fasilitas')->nullable();
+            $table->string('status')->default('Aktif');
+        });
+
         Schema::create('peminjaman', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id');
@@ -64,7 +75,9 @@ class PeminjamanSubmissionTest extends TestCase
             $table->foreignId('peminjaman_id');
             $table->foreignId('barang_id');
             $table->integer('jumlah');
-            $table->unique(['peminjaman_id', 'barang_id']);
+            $table->date('tanggal_pinjam')->nullable();
+            $table->date('tanggal_kembali')->nullable();
+            $table->unique(['peminjaman_id', 'barang_id', 'tanggal_pinjam', 'tanggal_kembali']);
         });
 
         Schema::create('persetujuan_peminjaman', function (Blueprint $table) {
@@ -117,6 +130,7 @@ class PeminjamanSubmissionTest extends TestCase
         Schema::dropIfExists('persetujuan_peminjaman');
         Schema::dropIfExists('detail_peminjaman');
         Schema::dropIfExists('peminjaman');
+        Schema::dropIfExists('ruangan');
         Schema::dropIfExists('barang');
         Schema::dropIfExists('kategori_barang');
         Schema::dropIfExists('users');
@@ -255,19 +269,31 @@ class PeminjamanSubmissionTest extends TestCase
     public function test_required_fields_and_date_range_are_validated(): void
     {
         $staff = $this->createUser('Staff');
+        $barang = $this->createBarang();
 
         $response = $this->actingAs($staff)->post(route('staff.peminjaman.store'), [
-            'tanggal_pinjam' => now()->addDays(5)->toDateString(),
-            'tanggal_kembali' => now()->addDay()->toDateString(),
-            'keperluan' => '',
-            'barang' => [],
+            'keperluan_preset' => 'Lainnya',
+            'keperluan_custom' => 'Keperluan acara magang',
+            'barang' => [[
+                'barang_id' => $barang->id,
+                'jumlah' => 1,
+                'tanggal_pinjam' => now()->addDays(5)->toDateString(),
+                'tanggal_kembali' => now()->addDay()->toDateString(),
+            ]],
         ]);
 
-        $response->assertSessionHasErrors([
-            'tanggal_kembali',
-            'keperluan',
-            'barang',
+        $response->assertSessionHasErrors('barang.0.tanggal_kembali');
+        $this->assertSame(0, Peminjaman::count());
+
+        $missingPurpose = $this->actingAs($staff)->post(route('staff.peminjaman.store'), [
+            'barang' => [[
+                'barang_id' => $barang->id,
+                'jumlah' => 1,
+                'tanggal_pinjam' => now()->addDay()->toDateString(),
+                'tanggal_kembali' => now()->addDays(2)->toDateString(),
+            ]],
         ]);
+        $missingPurpose->assertSessionHasErrors('keperluan_preset');
         $this->assertSame(0, Peminjaman::count());
     }
 
@@ -521,8 +547,7 @@ class PeminjamanSubmissionTest extends TestCase
                 'catatan' => 'Satu barang kembali dalam kondisi baik.',
                 'detail' => [[
                     'detail_serah_terima_id' => $detailSerahTerima->id,
-                    'jumlah_dikembalikan' => 1,
-                    'kondisi_kembali' => 'Baik',
+                    'jumlah_baik' => 1,
                 ]],
             ]
         );
@@ -541,16 +566,17 @@ class PeminjamanSubmissionTest extends TestCase
             [
                 'detail' => [[
                     'detail_serah_terima_id' => $detailSerahTerima->id,
-                    'jumlah_dikembalikan' => 2,
-                    'kondisi_kembali' => 'Rusak Ringan',
+                    'jumlah_baik' => 1,
+                    'jumlah_rusak_ringan' => 1,
                 ]],
             ]
         );
 
         $finalResponse->assertSessionHasNoErrors();
         $this->assertSame('Selesai', $peminjaman->fresh()->status);
-        $this->assertSame(8, $barang->fresh()->stok_tersedia);
+        $this->assertSame(9, $barang->fresh()->stok_tersedia);
         $this->assertSame(2, DB::table('pengembalian')->count());
+        $this->assertSame(3, DB::table('detail_pengembalian')->count());
     }
 
     public function test_return_cannot_exceed_delivered_quantity_and_rolls_back_atomically(): void
@@ -571,8 +597,7 @@ class PeminjamanSubmissionTest extends TestCase
             [
                 'detail' => [[
                     'detail_serah_terima_id' => $detailSerahTerima->id,
-                    'jumlah_dikembalikan' => 4,
-                    'kondisi_kembali' => 'Baik',
+                    'jumlah_baik' => 4,
                 ]],
             ]
         );
@@ -602,12 +627,14 @@ class PeminjamanSubmissionTest extends TestCase
             [
                 'detail' => [[
                     'detail_serah_terima_id' => $detailSerahTerima->id,
-                    'jumlah_dikembalikan' => 1,
-                    'kondisi_kembali' => 'Tidak Diketahui',
+                    'jumlah_baik' => 0,
+                    'jumlah_rusak_ringan' => 0,
+                    'jumlah_rusak_berat' => 0,
+                    'jumlah_hilang' => 0,
                 ]],
             ]
         );
-        $invalidCondition->assertSessionHasErrors('detail.0.kondisi_kembali');
+        $invalidCondition->assertSessionHasErrors('detail');
         $this->assertSame(0, DB::table('pengembalian')->count());
 
         $forbidden = $this->actingAs($staff)->post(
@@ -615,13 +642,194 @@ class PeminjamanSubmissionTest extends TestCase
             [
                 'detail' => [[
                     'detail_serah_terima_id' => $detailSerahTerima->id,
-                    'jumlah_dikembalikan' => 1,
-                    'kondisi_kembali' => 'Baik',
+                    'jumlah_baik' => 1,
                 ]],
             ]
         );
 
         $forbidden->assertForbidden();
         $this->assertSame(9, $barang->fresh()->stok_tersedia);
+    }
+
+    public function test_staff_can_request_same_item_for_different_periods(): void
+    {
+        $staff = $this->createUser('Staff');
+        $barang = $this->createBarang(2);
+        $firstStart = now()->addDay()->toDateString();
+        $firstEnd = now()->addDays(2)->toDateString();
+        $secondStart = now()->addDays(4)->toDateString();
+        $secondEnd = now()->addDays(5)->toDateString();
+
+        $response = $this->actingAs($staff)->post(route('staff.peminjaman.store'), [
+            'keperluan_preset' => 'Lainnya',
+            'keperluan_custom' => 'Keperluan acara magang',
+            'barang' => [
+                [
+                    'barang_id' => $barang->id,
+                    'jumlah' => 1,
+                    'tanggal_pinjam' => $firstStart,
+                    'tanggal_kembali' => $firstEnd,
+                ],
+                [
+                    'barang_id' => $barang->id,
+                    'jumlah' => 1,
+                    'tanggal_pinjam' => $secondStart,
+                    'tanggal_kembali' => $secondEnd,
+                ],
+            ],
+        ]);
+
+        $response->assertRedirect(route('staff.peminjaman.index'));
+        $peminjaman = Peminjaman::with('detailPeminjaman')->firstOrFail();
+        $this->assertSame('Keperluan acara magang', $peminjaman->keperluan);
+        $this->assertSame($firstStart, $peminjaman->tanggal_pinjam);
+        $this->assertSame($secondEnd, $peminjaman->tanggal_kembali);
+        $this->assertCount(2, $peminjaman->detailPeminjaman);
+        $this->assertSame(
+            [$firstStart, $secondStart],
+            $peminjaman->detailPeminjaman->pluck('tanggal_pinjam')->all()
+        );
+    }
+
+    public function test_t1_rejects_overlapping_item_schedules_above_available_stock(): void
+    {
+        $staff = $this->createUser('Staff');
+        $barang = $this->createBarang(3);
+
+        $response = $this->actingAs($staff)->post(route('staff.peminjaman.store'), [
+            'keperluan_preset' => 'Kegiatan operasional',
+            'barang' => [
+                [
+                    'barang_id' => $barang->id,
+                    'jumlah' => 2,
+                    'tanggal_pinjam' => now()->addDay()->toDateString(),
+                    'tanggal_kembali' => now()->addDays(4)->toDateString(),
+                ],
+                [
+                    'barang_id' => $barang->id,
+                    'jumlah' => 2,
+                    'tanggal_pinjam' => now()->addDays(2)->toDateString(),
+                    'tanggal_kembali' => now()->addDays(5)->toDateString(),
+                ],
+            ],
+        ]);
+
+        $response->assertSessionHasErrors('barang');
+        $this->assertSame(0, Peminjaman::count());
+    }
+
+    public function test_t2_requires_and_shows_staff_confirmation_note_when_stock_is_short(): void
+    {
+        $admin = $this->createUser('Admin');
+        $staff = $this->createUser('Staff');
+        $barang = $this->createBarang(2);
+        $peminjaman = Peminjaman::create([
+            'user_id' => $staff->id,
+            'tanggal_pengajuan' => now(),
+            'tanggal_pinjam' => now()->addDay()->toDateString(),
+            'tanggal_kembali' => now()->addDays(3)->toDateString(),
+            'keperluan' => 'Rapat',
+            'status' => 'Menunggu',
+        ]);
+        $peminjaman->detailPeminjaman()->create([
+            'barang_id' => $barang->id,
+            'jumlah' => 3,
+            'tanggal_pinjam' => now()->addDay()->toDateString(),
+            'tanggal_kembali' => now()->addDays(3)->toDateString(),
+        ]);
+
+        $missingNote = $this->actingAs($admin)
+            ->post(route('admin.peminjaman.approve', $peminjaman));
+        $missingNote->assertSessionHasErrors('catatan');
+        $this->assertSame('Menunggu', $peminjaman->fresh()->status);
+
+        $note = 'Sudah dikonfirmasi dengan Staff; 1 unit menyusul saat tersedia.';
+        $approved = $this->actingAs($admin)->post(
+            route('admin.peminjaman.approve', $peminjaman),
+            ['catatan' => $note]
+        );
+        $approved->assertRedirect(route('admin.peminjaman.index'));
+        $this->assertSame('Disetujui', $peminjaman->fresh()->status);
+
+        $this->actingAs($staff)
+            ->get(route('staff.peminjaman.show', $peminjaman))
+            ->assertOk()
+            ->assertSee($note);
+    }
+
+    public function test_t3_allows_submitting_only_one_of_several_pending_items(): void
+    {
+        $admin = $this->createUser('Admin');
+        $staff = $this->createUser('Staff');
+        $barangA = $this->createBarang(5);
+        $barangB = $this->createBarang(5);
+        $peminjaman = Peminjaman::create([
+            'user_id' => $staff->id,
+            'tanggal_pengajuan' => now(),
+            'tanggal_pinjam' => now()->addDay()->toDateString(),
+            'tanggal_kembali' => now()->addDays(3)->toDateString(),
+            'keperluan' => 'Rapat',
+            'status' => 'Disetujui',
+        ]);
+        $detailA = $peminjaman->detailPeminjaman()->create([
+            'barang_id' => $barangA->id,
+            'jumlah' => 1,
+            'tanggal_pinjam' => now()->addDay()->toDateString(),
+            'tanggal_kembali' => now()->addDays(3)->toDateString(),
+        ]);
+        $detailB = $peminjaman->detailPeminjaman()->create([
+            'barang_id' => $barangB->id,
+            'jumlah' => 1,
+            'tanggal_pinjam' => now()->addDays(2)->toDateString(),
+            'tanggal_kembali' => now()->addDays(4)->toDateString(),
+        ]);
+
+        $response = $this->actingAs($admin)->post(
+            route('admin.peminjaman.serah-terima', $peminjaman),
+            [
+                'detail' => [
+                    ['detail_peminjaman_id' => $detailA->id, 'jumlah_diserahkan' => 1],
+                    ['detail_peminjaman_id' => $detailB->id, 'jumlah_diserahkan' => null],
+                ],
+            ]
+        );
+
+        $response->assertSessionHasNoErrors();
+        $this->assertSame('Disetujui', $peminjaman->fresh()->status);
+        $this->assertSame(4, $barangA->fresh()->stok_tersedia);
+        $this->assertSame(5, $barangB->fresh()->stok_tersedia);
+        $this->assertSame(1, DB::table('detail_serah_terima')->count());
+    }
+
+    public function test_guest_can_register_with_read_only_role_and_browse_catalogs(): void
+    {
+        $adminRole = Role::create(['nama_role' => 'Admin']);
+
+        $registration = $this->post(route('register.process'), [
+            'nama' => 'Tamu Magang',
+            'email' => 'intern@example.test',
+            'password' => 'guest-password',
+            'password_confirmation' => 'guest-password',
+            'role_id' => $adminRole->id,
+        ]);
+
+        $registration->assertRedirect(route('guest.dashboard'));
+        $this->assertAuthenticated();
+        $this->assertSame('Guest', Auth::user()->role->nama_role);
+
+        $barang = $this->createBarang(4);
+        DB::table('ruangan')->insert([
+            'kode_ruangan' => 'R-01',
+            'nama_ruangan' => 'Ruang Tamu',
+            'lokasi' => 'Lantai 1',
+            'kapasitas' => 10,
+            'fasilitas' => 'Kursi',
+            'status' => 'Aktif',
+        ]);
+
+        $this->get(route('guest.barang'))->assertOk()->assertSee($barang->nama_barang);
+        $this->get(route('guest.ruangan'))->assertOk()->assertSee('Ruang Tamu');
+        $this->get(route('admin.peminjaman.index'))->assertForbidden();
+        $this->get(route('staff.peminjaman.index'))->assertForbidden();
     }
 }

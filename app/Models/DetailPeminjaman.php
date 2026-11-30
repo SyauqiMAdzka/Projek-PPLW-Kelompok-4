@@ -13,7 +13,9 @@ class DetailPeminjaman extends Model
     protected $fillable = [
         'peminjaman_id',
         'barang_id',
-        'jumlah'
+        'jumlah',
+        'tanggal_pinjam',
+        'tanggal_kembali',
     ];
 
     public function peminjaman()

@@ -21,6 +21,11 @@ class InitialDataSeeder extends Seeder
             ['nama_role' => 'Staff']
         );
 
+        DB::table('roles')->updateOrInsert(
+            ['nama_role' => 'Guest'],
+            ['nama_role' => 'Guest']
+        );
+
         $adminRole = DB::table('roles')
             ->where('nama_role', 'Admin')
             ->first();
@@ -28,7 +33,6 @@ class InitialDataSeeder extends Seeder
         $staffRole = DB::table('roles')
             ->where('nama_role', 'Staff')
             ->first();
-
 
         // USER
         DB::table('users')->updateOrInsert(
@@ -38,7 +42,7 @@ class InitialDataSeeder extends Seeder
                 'nama' => 'Admin Utama',
                 'password' => Hash::make('Admin123!'),
                 'created_at' => now(),
-                'updated_at' => now()
+                'updated_at' => now(),
             ]
         );
 
@@ -49,10 +53,9 @@ class InitialDataSeeder extends Seeder
                 'nama' => 'Staff Pertama',
                 'password' => Hash::make('Staff123!'),
                 'created_at' => now(),
-                'updated_at' => now()
+                'updated_at' => now(),
             ]
         );
-
 
         // KATEGORI BARANG
         DB::table('kategori_barang')->updateOrInsert(
@@ -70,7 +73,6 @@ class InitialDataSeeder extends Seeder
             ['deskripsi' => 'Perlengkapan untuk kegiatan rapat']
         );
 
-
         // AMBIL ID KATEGORI
         $elektronik = DB::table('kategori_barang')
             ->where('nama_kategori', 'Elektronik')
@@ -84,7 +86,6 @@ class InitialDataSeeder extends Seeder
             ->where('nama_kategori', 'Perlengkapan Rapat')
             ->first();
 
-
         // BARANG
         DB::table('barang')->updateOrInsert(
             ['kode_barang' => 'BRG001'],
@@ -93,7 +94,7 @@ class InitialDataSeeder extends Seeder
                 'nama_barang' => 'Laptop Lenovo',
                 'stok_total' => 10,
                 'stok_tersedia' => 10,
-                'kondisi' => 'Baik'
+                'kondisi' => 'Baik',
             ]
         );
 
@@ -104,7 +105,7 @@ class InitialDataSeeder extends Seeder
                 'nama_barang' => 'Proyektor Epson',
                 'stok_total' => 5,
                 'stok_tersedia' => 5,
-                'kondisi' => 'Baik'
+                'kondisi' => 'Baik',
             ]
         );
 
@@ -115,7 +116,7 @@ class InitialDataSeeder extends Seeder
                 'nama_barang' => 'Printer Epson',
                 'stok_total' => 3,
                 'stok_tersedia' => 3,
-                'kondisi' => 'Baik'
+                'kondisi' => 'Baik',
             ]
         );
 
@@ -126,7 +127,7 @@ class InitialDataSeeder extends Seeder
                 'nama_barang' => 'Kursi Kantor',
                 'stok_total' => 20,
                 'stok_tersedia' => 20,
-                'kondisi' => 'Baik'
+                'kondisi' => 'Baik',
             ]
         );
 
@@ -137,10 +138,9 @@ class InitialDataSeeder extends Seeder
                 'nama_barang' => 'Kabel HDMI',
                 'stok_total' => 15,
                 'stok_tersedia' => 15,
-                'kondisi' => 'Baik'
+                'kondisi' => 'Baik',
             ]
         );
-
 
         // RUANGAN
         DB::table('ruangan')->updateOrInsert(
@@ -150,7 +150,7 @@ class InitialDataSeeder extends Seeder
                 'lokasi' => 'Lantai 1',
                 'kapasitas' => 20,
                 'fasilitas' => 'Proyektor, AC, Whiteboard',
-                'status' => 'Aktif'
+                'status' => 'Aktif',
             ]
         );
 
@@ -161,7 +161,7 @@ class InitialDataSeeder extends Seeder
                 'lokasi' => 'Lantai 2',
                 'kapasitas' => 15,
                 'fasilitas' => 'AC, Whiteboard, Meja Rapat',
-                'status' => 'Aktif'
+                'status' => 'Aktif',
             ]
         );
 
@@ -172,7 +172,7 @@ class InitialDataSeeder extends Seeder
                 'lokasi' => 'Lantai 3',
                 'kapasitas' => 50,
                 'fasilitas' => 'Proyektor, Sound System, AC',
-                'status' => 'Aktif'
+                'status' => 'Aktif',
             ]
         );
     }

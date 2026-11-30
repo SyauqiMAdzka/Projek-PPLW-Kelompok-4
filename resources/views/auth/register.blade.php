@@ -18,13 +18,8 @@
         </div>
 
         <div style="margin-bottom: 15px;">
-            <label>Pilih Role:</label><br>
-            <select name="role_id" required style="width: 100%; padding: 8px;">
-                <option value="">-- Pilih Role --</option>
-                @foreach($roles as $role)
-                    <option value="{{ $role->id }}">{{ $role->nama_role }}</option>
-                @endforeach
-            </select>
+            <label>Role Akun:</label><br>
+            <input type="text" value="Guest (Tamu)" disabled style="width: 100%; padding: 8px;">
         </div>
 
         <div style="margin-bottom: 15px;">

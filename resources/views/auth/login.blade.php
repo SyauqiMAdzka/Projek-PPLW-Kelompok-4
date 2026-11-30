@@ -67,6 +67,10 @@
 
                     </form>
 
+                    <p class="text-center mt-3 mb-0">
+                        Belum memiliki akun tamu? <a href="{{ route('register') }}">Daftar sebagai Guest</a>
+                    </p>
+
                 </div>
             </div>
 
