@@ -58,6 +58,9 @@
                 <a href="{{ route('admin.peminjaman.index') }}" class="btn btn-primary btn-sm">
                     Persetujuan Peminjaman
                 </a>
+                <a href="{{ route('admin.laporan.inventaris') }}" class="btn btn-outline-primary btn-sm">
+                    Laporan Inventaris
+                </a>
             </div>
         </div>
     </div>

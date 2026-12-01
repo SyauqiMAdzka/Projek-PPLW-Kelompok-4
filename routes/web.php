@@ -4,12 +4,13 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BarangController;
 use App\Http\Controllers\GuestController;
 use App\Http\Controllers\KategoriBarangController;
+use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PeminjamanController;
 use App\Http\Controllers\ReservasiRuanganController;
 use App\Http\Controllers\RuanganController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => redirect()->route('login'));
+Route::get('/', fn () => redirect()->route('guest.dashboard'));
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])
@@ -25,6 +26,17 @@ Route::middleware('guest')->group(function () {
         ->name('register.process');
 });
 
+Route::prefix('guest')->group(function () {
+    Route::get('/dashboard', [GuestController::class, 'dashboard'])
+        ->name('guest.dashboard');
+
+    Route::get('/barang', [GuestController::class, 'barang'])
+        ->name('guest.barang');
+
+    Route::get('/ruangan', [GuestController::class, 'ruangan'])
+        ->name('guest.ruangan');
+});
+
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');
@@ -33,75 +45,15 @@ Route::middleware('auth')->group(function () {
         return view('dashboard');
     })->name('dashboard');
 
-    Route::middleware('role:Guest')->prefix('guest')->group(function () {
-        Route::get('/dashboard', [GuestController::class, 'dashboard'])
-            ->name('guest.dashboard');
-
-        Route::get('/barang', [GuestController::class, 'barang'])
-            ->name('guest.barang');
-
-        Route::get('/ruangan', [GuestController::class, 'ruangan'])
-            ->name('guest.ruangan');
-    });
-
     Route::middleware('role:Admin')->prefix('admin')->group(function () {
         Route::get('/dashboard', function () {
             return view('admin.dashboard');
         })->name('admin.dashboard');
 
-        Route::get('/barang', [BarangController::class, 'index'])
-            ->name('barang.index');
-
-        Route::get('/barang/create', [BarangController::class, 'create'])
-            ->name('barang.create');
-
-        Route::post('/barang', [BarangController::class, 'store'])
-            ->name('barang.store');
-
-        Route::get('/barang/{id}/edit', [BarangController::class, 'edit'])
-            ->name('barang.edit');
-
-        Route::put('/barang/{id}', [BarangController::class, 'update'])
-            ->name('barang.update');
-
-        Route::delete('/barang/{id}', [BarangController::class, 'destroy'])
-            ->name('barang.destroy');
-
-        Route::get('/kategori-barang', [KategoriBarangController::class, 'index'])
-            ->name('kategori.index');
-
-        Route::get('/kategori-barang/create', [KategoriBarangController::class, 'create'])
-            ->name('kategori.create');
-
-        Route::post('/kategori-barang', [KategoriBarangController::class, 'store'])
-            ->name('kategori.store');
-
-        Route::get('/kategori-barang/{id}/edit', [KategoriBarangController::class, 'edit'])
-            ->name('kategori.edit');
-
-        Route::put('/kategori-barang/{id}', [KategoriBarangController::class, 'update'])
-            ->name('kategori.update');
-
-        Route::delete('/kategori-barang/{id}', [KategoriBarangController::class, 'destroy'])
-            ->name('kategori.destroy');
-
-        Route::get('/ruangan', [RuanganController::class, 'index'])
-            ->name('ruangan.index');
-
-        Route::get('/ruangan/create', [RuanganController::class, 'create'])
-            ->name('ruangan.create');
-
-        Route::post('/ruangan', [RuanganController::class, 'store'])
-            ->name('ruangan.store');
-
-        Route::get('/ruangan/{id}/edit', [RuanganController::class, 'edit'])
-            ->name('ruangan.edit');
-
-        Route::put('/ruangan/{id}', [RuanganController::class, 'update'])
-            ->name('ruangan.update');
-
-        Route::delete('/ruangan/{id}', [RuanganController::class, 'destroy'])
-            ->name('ruangan.destroy');
+        Route::resource('barang', BarangController::class);
+        Route::resource('kategori-barang', KategoriBarangController::class)
+            ->names('kategori');
+        Route::resource('ruangan', RuanganController::class);
 
         Route::prefix('reservasi')->name('admin.reservasi.')->group(function () {
             Route::get('/', [ReservasiRuanganController::class, 'adminIndex'])
@@ -131,6 +83,9 @@ Route::middleware('auth')->group(function () {
 
         Route::post('/peminjaman/{peminjaman}/pengembalian', [PeminjamanController::class, 'pengembalian'])
             ->name('admin.peminjaman.pengembalian');
+
+        Route::get('/laporan/inventaris', [LaporanController::class, 'inventaris'])
+            ->name('admin.laporan.inventaris');
     });
 
     Route::middleware('role:Staff')->prefix('staff')->group(function () {

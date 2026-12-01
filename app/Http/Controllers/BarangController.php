@@ -8,17 +8,41 @@ use Illuminate\Database\QueryException;
 
 class BarangController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $barang = Barang::with('kategori')->get();
+        $validated = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+        ]);
+        $search = trim($validated['q'] ?? '');
+        $barangQuery = Barang::with('kategori');
 
-        return view('admin.barang.index', compact('barang'));
+        if ($search !== '') {
+            $pattern = '%'.strtolower($search).'%';
+            $barangQuery->where(function ($query) use ($pattern) {
+                $query->whereRaw('LOWER(kode_barang) LIKE ?', [$pattern])
+                    ->orWhereRaw('LOWER(nama_barang) LIKE ?', [$pattern])
+                    ->orWhereHas('kategori', fn ($kategori) => $kategori->whereRaw('LOWER(nama_kategori) LIKE ?', [$pattern]));
+            });
+        }
+
+        $barang = $barangQuery->orderBy('nama_barang')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('admin.barang.index', compact('barang', 'search'));
     }
     public function create()
 {
     $kategori = KategoriBarang::orderBy('nama_kategori')->get();
 
     return view('admin.barang.create', compact('kategori'));
+}
+
+public function show($id)
+{
+    $barang = Barang::with('kategori')->findOrFail($id);
+
+    return view('admin.barang.show', compact('barang'));
 }
 
 public function store(Request $request)

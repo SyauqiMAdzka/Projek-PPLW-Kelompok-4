@@ -7,16 +7,41 @@ use Illuminate\Database\QueryException;
 
 class RuanganController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $ruangan = Ruangan::orderBy('kode_ruangan')->get();
+        $validated = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+        ]);
+        $search = trim($validated['q'] ?? '');
+        $ruanganQuery = Ruangan::query();
 
-        return view('admin.ruangan.index', compact('ruangan'));
+        if ($search !== '') {
+            $pattern = '%'.strtolower($search).'%';
+            $ruanganQuery->where(function ($query) use ($pattern) {
+                $query->whereRaw('LOWER(kode_ruangan) LIKE ?', [$pattern])
+                    ->orWhereRaw('LOWER(nama_ruangan) LIKE ?', [$pattern])
+                    ->orWhereRaw('LOWER(lokasi) LIKE ?', [$pattern])
+                    ->orWhereRaw('LOWER(status) LIKE ?', [$pattern]);
+            });
+        }
+
+        $ruangan = $ruanganQuery->orderBy('kode_ruangan')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('admin.ruangan.index', compact('ruangan', 'search'));
     }
 
     public function create()
     {
         return view('admin.ruangan.create');
+    }
+
+    public function show($id)
+    {
+        $ruangan = Ruangan::withCount('reservasiRuangan')->findOrFail($id);
+
+        return view('admin.ruangan.show', compact('ruangan'));
     }
 
     public function store(Request $request)

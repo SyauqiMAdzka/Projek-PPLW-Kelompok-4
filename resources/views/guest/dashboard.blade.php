@@ -5,7 +5,7 @@
 @section('content')
 <h3>Mode Tamu</h3>
 <p class="text-muted">
-    Selamat datang, {{ auth()->user()->nama }}. Akun Guest hanya dapat melihat informasi dan tidak dapat mengubah data.
+    Informasi inventaris dan ruangan dapat dilihat tanpa login. Halaman ini bersifat baca saja.
 </p>
 
 <div class="row mt-4">
@@ -28,5 +28,10 @@
             </div>
         </div>
     </div>
+</div>
+
+<div class="d-flex gap-2">
+    <a href="{{ route('login') }}" class="btn btn-outline-secondary btn-sm">Login</a>
+    <a href="{{ route('register') }}" class="btn btn-outline-secondary btn-sm">Registrasi</a>
 </div>
 @endsection

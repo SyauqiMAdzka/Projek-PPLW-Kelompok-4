@@ -32,6 +32,23 @@
 <div class="card shadow-sm">
     <div class="card-body">
 
+        <form method="GET" action="{{ route('ruangan.index') }}" class="row g-2 mb-3">
+            <div class="col-md-8">
+                <label for="q" class="visually-hidden">Cari ruangan</label>
+                <input id="q" type="search" name="q" value="{{ $search }}"
+                    class="form-control" placeholder="Cari kode, nama, lokasi, atau status ruangan">
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-outline-primary">Cari</button>
+                @if($search !== '')
+                    <a href="{{ route('ruangan.index') }}" class="btn btn-outline-secondary">Reset</a>
+                @endif
+            </div>
+            @error('q')
+                <div class="col-12 text-danger">{{ $message }}</div>
+            @enderror
+        </form>
+
         <table class="table table-bordered table-striped">
 
             <thead>
@@ -50,7 +67,7 @@
             <tbody>
                 @forelse($ruangan as $r)
                     <tr>
-                        <td>{{ $loop->iteration }}</td>
+                        <td>{{ $ruangan->firstItem() + $loop->index }}</td>
                         <td>{{ $r->kode_ruangan }}</td>
                         <td>{{ $r->nama_ruangan }}</td>
                         <td>{{ $r->lokasi }}</td>
@@ -64,6 +81,7 @@
                             @endif
                         </td>
                         <td>
+                        <a href="{{ route('ruangan.show', $r->id) }}" class="btn btn-outline-primary btn-sm">Detail</a>
                         <a href="{{ route('ruangan.edit', $r->id) }}"
                             class="btn btn-warning btn-sm">
                             Edit
@@ -96,5 +114,7 @@
 
     </div>
 </div>
+
+{{ $ruangan->links() }}
 
 @endsection
