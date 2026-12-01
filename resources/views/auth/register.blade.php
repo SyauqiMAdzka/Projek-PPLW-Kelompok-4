@@ -1,120 +1,38 @@
-@extends('layouts.guest')
+@extends('layouts.app')
 
-@section('title', 'Register - Office Inventory')
+@section('judul', 'Registrasi Pengguna')
 
-@section('content')
-
-<div class="auth-page">
-
-    <div class="auth-card">
-
-        <!-- Header -->
-        <div class="auth-header">
-
-            <h1>Register</h1>
-
-            <p>Create new account</p>
-
+@section('konten')
+    <h2>Registrasi Sistem Inventaris</h2>
+    <form action="{{ route('register') }}" method="POST" style="background: #f9f9f9; padding: 20px; border: 1px solid #ccc;">
+        @csrf
+        
+        <div style="margin-bottom: 15px;">
+            <label>Nama Lengkap:</label><br>
+            <input type="text" name="nama" required style="width: 100%; padding: 8px;" value="{{ old('nama') }}">
+        </div>
+        
+        <div style="margin-bottom: 15px;">
+            <label>Email:</label><br>
+            <input type="email" name="email" required style="width: 100%; padding: 8px;" value="{{ old('email') }}">
         </div>
 
-
-        <!-- Register Form -->
-        <div class="auth-form">
-
-            <form action="{{ route('register.proses') }}" method="POST">
-                @csrf
-
-            <!-- Full Name -->
-            <div class="form-group">
-
-                <label for="name">
-                    Full Name
-                </label>
-
-                <input
-                    type="text"
-                    id="name"
-                    name="name"
-                    placeholder="Full Name"
-                    autocomplete="name"
-                >
-
-            </div>
-
-
-            <!-- Email -->
-            <div class="form-group">
-
-                <label for="email">
-                    Email
-                </label>
-
-                <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    placeholder="username@mail.com"
-                    autocomplete="email"
-                >
-
-            </div>
-
-
-            <!-- Password -->
-            <div class="form-group">
-
-                <label for="password">
-                    Password
-                </label>
-
-                <div class="password-wrapper">
-
-                    <input
-                        type="password"
-                        id="password"
-                        name="password"
-                        placeholder="Password"
-                        autocomplete="new-password"
-                    >
-
-                    <button
-                        type="button"
-                        class="password-toggle"
-                        id="togglePassword"
-                    >
-                        Show
-                    </button>
-
-                </div>
-
-            </div>
-
-
-            <!-- Submit -->
-            <button
-                type="submit"
-                class="btn-primary"
-            >
-                Register
-            </button>
-
+        <div style="margin-bottom: 15px;">
+            <label>Role Akun:</label><br>
+            <input type="text" value="Guest (Tamu)" disabled style="width: 100%; padding: 8px;">
         </div>
 
-
-        <!-- Login Link -->
-        <div class="auth-footer">
-
-            <p>
-                Already have an account?
-                <a href="/login">
-                    Sign in
-                </a>
-            </p>
-
+        <div style="margin-bottom: 15px;">
+            <label>Password:</label><br>
+            <input type="password" name="password" required style="width: 100%; padding: 8px;">
         </div>
 
-    </div>
+        <div style="margin-bottom: 15px;">
+            <label>Konfirmasi Password:</label><br>
+            <input type="password" name="password_confirmation" required style="width: 100%; padding: 8px;">
+        </div>
 
-</div>
-
+        <button type="submit" style="padding: 10px 20px; background: #333; color: #fff; border: none;">Daftar</button>
+        <p style="margin-top: 15px;">Sudah punya akun? <a href="{{ route('login') }}">Login di sini</a></p>
+    </form>
 @endsection

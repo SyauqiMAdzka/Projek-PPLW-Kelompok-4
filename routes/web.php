@@ -1,102 +1,164 @@
 <?php
-use App\Http\Controllers\BarangController;
-use App\Http\Controllers\PengajuanController;
+
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\BarangController;
+use App\Http\Controllers\GuestController;
+use App\Http\Controllers\KategoriBarangController;
+use App\Http\Controllers\PeminjamanController;
+use App\Http\Controllers\ReservasiRuanganController;
+use App\Http\Controllers\RuanganController;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
-use Illuminate\Session\Middleware\StartSession;
-use Illuminate\View\Middleware\ShareErrorsFromSession;
 
+Route::get('/', fn () => redirect()->route('login'));
 
-Route::withoutMiddleware([
-    PreventRequestForgery::class,
-    StartSession::class,
-    ShareErrorsFromSession::class,
-])->group(function () {
-    Route::get('/test-frontend', function () {
-        return '<h1>Frontend berhasil!</h1>';
-    });
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])
+        ->name('login');
 
-    Route::get('/register', function () {
-        return view('auth.register');
-    });
+    Route::post('/login', [AuthController::class, 'login'])
+        ->name('login.process');
 
-    Route::get('/login', function () {
-        return view('auth.login');
-    });
+    Route::get('/register', [AuthController::class, 'showRegister'])
+        ->name('register');
 
-    Route::get('/verification', function () {
-        return view('auth.verification');
-    });
-
-    Route::get('/preview/admin', function () {
-    return view('dashboard.admin');
-    });
-
-    Route::get('/preview/staff', function () {
-    return view('dashboard.staff');
-    });
-
-    Route::view('/test', 'auth.verification');
-
-    Route::get('/', function () {
-        return view('welcome');
-    });
-});
-// ==========================================
-// 1. JALUR KHUSUS STAFF (Pengajuan Barang)
-// ==========================================
-Route::prefix('staff')->group(function () {
-    // Menampilkan halaman riwayat & form pengajuan
-    Route::get('/pengajuan', [PengajuanController::class, 'indexStaff'])->name('staff.pengajuan.index');
-
-    // Menangkap input form dan menyimpan pengajuan baru ke database
-    Route::post('/pengajuan', [PengajuanController::class, 'store'])->name('staff.pengajuan.store');
-});
-
-// ==========================================
-// 2. JALUR KHUSUS ADMIN (Manajemen & Approval)
-// ==========================================
-Route::prefix('admin')->group(function () {
-
-    // --- Manajemen Master Barang (CRUD) ---
-    Route::get('/barang', [BarangController::class, 'index'])->name('admin.barang.index');
-    Route::post('/barang', [BarangController::class, 'store'])->name('admin.barang.store');
-    Route::put('/barang/{id}', [BarangController::class, 'update'])->name('admin.barang.update');
-    Route::delete('/barang/{id}', [BarangController::class, 'destroy'])->name('admin.barang.destroy');
-
-    // --- Manajemen Approval Pengajuan ---
-    Route::get('/pengajuan', [PengajuanController::class, 'indexAdmin'])->name('admin.pengajuan.index');
-    Route::post('/pengajuan/{id}/approve', [PengajuanController::class, 'approve'])->name('admin.pengajuan.approve');
-    Route::post('/pengajuan/{id}/reject', [PengajuanController::class, 'reject'])->name('admin.pengajuan.reject');
-});
-
-// Menampilkan form register
-Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-
-// Menangkap data dari form saat tombol register diklik
-Route::post('/register', [AuthController::class, 'processRegister'])->name('register.proses');
-
-// Rute Register
-Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-Route::post('/register', [AuthController::class, 'processRegister'])->name('register.proses');
-
-// Rute Login
-Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'processLogin'])->name('login.proses');
-
-// Rute Dashboard yang dilindungi session login
-Route::middleware('auth')->group(function () {
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::post('/register', [AuthController::class, 'register'])
+        ->name('register.process');
 });
 
 Route::middleware('auth')->group(function () {
-    // Dashboard khusus Admin
-    Route::get('/admin/dashboard', [DashboardController::class, 'adminIndex'])->name('admin.dashboard');
+    Route::post('/logout', [AuthController::class, 'logout'])
+        ->name('logout');
 
-    // Dashboard khusus Staff
-    Route::get('/staff/dashboard', [DashboardController::class, 'staffIndex'])->name('staff.dashboard');
+    Route::get('/dashboard', function () {
+        return view('dashboard');
+    })->name('dashboard');
 
-    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::middleware('role:Guest')->prefix('guest')->group(function () {
+        Route::get('/dashboard', [GuestController::class, 'dashboard'])
+            ->name('guest.dashboard');
+
+        Route::get('/barang', [GuestController::class, 'barang'])
+            ->name('guest.barang');
+
+        Route::get('/ruangan', [GuestController::class, 'ruangan'])
+            ->name('guest.ruangan');
+    });
+
+    Route::middleware('role:Admin')->prefix('admin')->group(function () {
+        Route::get('/dashboard', function () {
+            return view('admin.dashboard');
+        })->name('admin.dashboard');
+
+        Route::get('/barang', [BarangController::class, 'index'])
+            ->name('barang.index');
+
+        Route::get('/barang/create', [BarangController::class, 'create'])
+            ->name('barang.create');
+
+        Route::post('/barang', [BarangController::class, 'store'])
+            ->name('barang.store');
+
+        Route::get('/barang/{id}/edit', [BarangController::class, 'edit'])
+            ->name('barang.edit');
+
+        Route::put('/barang/{id}', [BarangController::class, 'update'])
+            ->name('barang.update');
+
+        Route::delete('/barang/{id}', [BarangController::class, 'destroy'])
+            ->name('barang.destroy');
+
+        Route::get('/kategori-barang', [KategoriBarangController::class, 'index'])
+            ->name('kategori.index');
+
+        Route::get('/kategori-barang/create', [KategoriBarangController::class, 'create'])
+            ->name('kategori.create');
+
+        Route::post('/kategori-barang', [KategoriBarangController::class, 'store'])
+            ->name('kategori.store');
+
+        Route::get('/kategori-barang/{id}/edit', [KategoriBarangController::class, 'edit'])
+            ->name('kategori.edit');
+
+        Route::put('/kategori-barang/{id}', [KategoriBarangController::class, 'update'])
+            ->name('kategori.update');
+
+        Route::delete('/kategori-barang/{id}', [KategoriBarangController::class, 'destroy'])
+            ->name('kategori.destroy');
+
+        Route::get('/ruangan', [RuanganController::class, 'index'])
+            ->name('ruangan.index');
+
+        Route::get('/ruangan/create', [RuanganController::class, 'create'])
+            ->name('ruangan.create');
+
+        Route::post('/ruangan', [RuanganController::class, 'store'])
+            ->name('ruangan.store');
+
+        Route::get('/ruangan/{id}/edit', [RuanganController::class, 'edit'])
+            ->name('ruangan.edit');
+
+        Route::put('/ruangan/{id}', [RuanganController::class, 'update'])
+            ->name('ruangan.update');
+
+        Route::delete('/ruangan/{id}', [RuanganController::class, 'destroy'])
+            ->name('ruangan.destroy');
+
+        Route::prefix('reservasi')->name('admin.reservasi.')->group(function () {
+            Route::get('/', [ReservasiRuanganController::class, 'adminIndex'])
+                ->name('index');
+
+            Route::get('/{id}', [ReservasiRuanganController::class, 'adminShow'])
+                ->name('show');
+
+            Route::post('/{id}/keputusan', [ReservasiRuanganController::class, 'keputusan'])
+                ->name('keputusan');
+        });
+
+        Route::get('/peminjaman', [PeminjamanController::class, 'adminIndex'])
+            ->name('admin.peminjaman.index');
+
+        Route::get('/peminjaman/{peminjaman}', [PeminjamanController::class, 'adminShow'])
+            ->name('admin.peminjaman.show');
+
+        Route::post('/peminjaman/{peminjaman}/approve', [PeminjamanController::class, 'approve'])
+            ->name('admin.peminjaman.approve');
+
+        Route::post('/peminjaman/{peminjaman}/reject', [PeminjamanController::class, 'reject'])
+            ->name('admin.peminjaman.reject');
+
+        Route::post('/peminjaman/{peminjaman}/serah-terima', [PeminjamanController::class, 'serahTerima'])
+            ->name('admin.peminjaman.serah-terima');
+
+        Route::post('/peminjaman/{peminjaman}/pengembalian', [PeminjamanController::class, 'pengembalian'])
+            ->name('admin.peminjaman.pengembalian');
+    });
+
+    Route::middleware('role:Staff')->prefix('staff')->group(function () {
+        Route::get('/dashboard', function () {
+            return view('staff.dashboard');
+        })->name('staff.dashboard');
+
+        Route::get('/peminjaman', [PeminjamanController::class, 'index'])
+            ->name('staff.peminjaman.index');
+
+        Route::get('/peminjaman/create', [PeminjamanController::class, 'create'])
+            ->name('staff.peminjaman.create');
+
+        Route::get('/peminjaman/{peminjaman}', [PeminjamanController::class, 'staffShow'])
+            ->name('staff.peminjaman.show');
+
+        Route::post('/peminjaman', [PeminjamanController::class, 'store'])
+            ->name('staff.peminjaman.store');
+
+        Route::prefix('reservasi')->name('staff.reservasi.')->group(function () {
+            Route::get('/', [ReservasiRuanganController::class, 'index'])
+                ->name('index');
+
+            Route::get('/create', [ReservasiRuanganController::class, 'create'])
+                ->name('create');
+
+            Route::post('/', [ReservasiRuanganController::class, 'store'])
+                ->name('store');
+        });
+    });
 });
