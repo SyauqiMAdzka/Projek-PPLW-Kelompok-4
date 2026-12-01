@@ -38,4 +38,36 @@ class FrontendPreviewTest extends TestCase
 
         $this->actingAs($guest)->get('/preview/staff')->assertForbidden();
     }
+
+    public function test_shared_layout_renders_navigation_for_each_role(): void
+    {
+        $this->withoutVite();
+
+        $admin = new User;
+        $admin->setRelation('role', new Role(['nama_role' => 'Admin']));
+
+        $this->actingAs($admin)
+            ->get('/admin/dashboard')
+            ->assertOk()
+            ->assertSee(route('admin.laporan.inventaris'), false)
+            ->assertDontSee(route('staff.peminjaman.index'), false);
+
+        $staff = new User;
+        $staff->setRelation('role', new Role(['nama_role' => 'Staff']));
+
+        $this->actingAs($staff)
+            ->get('/staff/dashboard')
+            ->assertOk()
+            ->assertSee(route('staff.peminjaman.index'), false)
+            ->assertDontSee(route('admin.laporan.inventaris'), false);
+
+        auth()->logout();
+
+        $this->get('/guest/dashboard')
+            ->assertOk()
+            ->assertSee(route('guest.barang'), false)
+            ->assertSee(route('guest.ruangan'), false)
+            ->assertSee(route('login'), false)
+            ->assertSee(route('register'), false);
+    }
 }
