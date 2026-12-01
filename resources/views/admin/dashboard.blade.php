@@ -4,17 +4,13 @@
 @section('title', 'Dashboard Admin')
 
 @section('role-label', 'Administrator')
-
-@section('page-heading', 'Dashboard Admin')
-
-@section('page-subtitle', 'Pantau dan kelola inventaris, peminjaman barang, serta reservasi ruangan.')
+@section('page-heading', 'Dashboard Administrator')
+@section('page-subtitle', 'Pantau dan kelola seluruh aktivitas sistem inventaris.')
 
 @section('info-title', 'Panel Administrator')
-
-@section('info-description', 'Kelola data dan aktivitas sistem inventaris.')
+@section('info-description', 'Pusat pengelolaan data inventaris, peminjaman barang, dan reservasi ruangan.')
 
 @section('sidebar-menu')
-
     <p class="menu-label">MENU UTAMA</p>
 
     <a href="{{ route('admin.dashboard') }}"
@@ -56,166 +52,244 @@
         <i class="bi bi-calendar-check"></i>
         <span>Reservasi Ruangan</span>
     </a>
-
 @endsection
 
-
-
 @section('content')
+<div class="admin-dashboard">
 
     {{-- WELCOME --}}
-    <div class="welcome-card mb-4">
-        <div>
-            <span class="welcome-label">ADMINISTRATOR PANEL</span>
-            <h4>Selamat datang, {{ Auth::user()->nama }}!</h4>
+    <section class="admin-welcome">
+        <div class="admin-welcome-content">
+            <span class="admin-welcome-label">
+                <i class="bi bi-shield-check"></i>
+                ADMINISTRATOR PANEL
+            </span>
+
+            <h3>Selamat datang, {{ Auth::user()->nama }}!</h3>
+
             <p>
-                Pantau inventaris, peminjaman barang, dan reservasi ruangan
-                melalui satu halaman.
+                Kelola inventaris, pantau pengajuan peminjaman,
+                dan awasi reservasi ruangan melalui satu dashboard.
             </p>
-        </div>
 
-        <div class="welcome-icon">
-            <i class="bi bi-person-workspace"></i>
-        </div>
-    </div>
-
-
-    {{-- STATISTIK --}}
-    <div class="section-heading">
-        <h5>Ringkasan Sistem</h5>
-        <p>Gambaran umum aktivitas sistem inventaris.</p>
-    </div>
-
-    <div class="row g-3 mb-4">
-
-        <div class="col-6 col-xl-3">
-            <div class="stat-card">
-                <div class="stat-card-top">
-                    <div class="stat-icon blue">
-                        <i class="bi bi-box-seam"></i>
-                    </div>
-                    <span class="stat-label">Inventaris</span>
-                </div>
-                <h3>—</h3>
-                <p>Total data barang</p>
-            </div>
-        </div>
-
-        <div class="col-6 col-xl-3">
-            <div class="stat-card">
-                <div class="stat-card-top">
-                    <div class="stat-icon orange">
-                        <i class="bi bi-arrow-left-right"></i>
-                    </div>
-                    <span class="stat-label">Peminjaman</span>
-                </div>
-                <h3>—</h3>
-                <p>Total pengajuan</p>
-            </div>
-        </div>
-
-        <div class="col-6 col-xl-3">
-            <div class="stat-card">
-                <div class="stat-card-top">
-                    <div class="stat-icon green">
-                        <i class="bi bi-calendar-check"></i>
-                    </div>
-                    <span class="stat-label">Reservasi</span>
-                </div>
-                <h3>—</h3>
-                <p>Total reservasi ruangan</p>
-            </div>
-        </div>
-
-        <div class="col-6 col-xl-3">
-            <div class="stat-card">
-                <div class="stat-card-top">
-                    <div class="stat-icon purple">
-                        <i class="bi bi-door-open"></i>
-                    </div>
-                    <span class="stat-label">Ruangan</span>
-                </div>
-                <h3>—</h3>
-                <p>Total data ruangan</p>
-            </div>
-        </div>
-
-    </div>
-
-
-    {{-- GRAFIK DAN STATUS INVENTARIS --}}
-    <div class="row g-3 mb-4">
-
-        <div class="col-lg-8">
-            <div class="content-card h-100">
-
-                <div class="content-card-header">
-                    <div>
-                        <h6>Aktivitas Peminjaman</h6>
-                        <p>Ringkasan aktivitas peminjaman barang.</p>
-                    </div>
-
-                    <span class="period-label">Statistik</span>
-                </div>
-
-                <div class="chart-placeholder">
-                    <i class="bi bi-bar-chart-line"></i>
-                    <h6>Grafik belum tersedia</h6>
-                    <p>
-                        Grafik akan ditampilkan setelah data aktivitas
-                        peminjaman dihubungkan dengan backend.
-                    </p>
-                </div>
-
-            </div>
-        </div>
-
-        <div class="col-lg-4">
-            <div class="content-card h-100">
-
-                <div class="content-card-header">
-                    <div>
-                        <h6>Status Inventaris</h6>
-                        <p>Ringkasan kondisi barang.</p>
-                    </div>
-                </div>
-
-                <div class="inventory-placeholder">
-                    <div class="inventory-empty-icon">
-                        <i class="bi bi-pie-chart"></i>
-                    </div>
-
-                    <h6>Data belum tersedia</h6>
-                    <p>
-                        Ringkasan status inventaris akan muncul
-                        setelah data tersedia.
-                    </p>
-                </div>
-
-            </div>
-        </div>
-
-    </div>
-
-
-    {{-- PENGAJUAN TERBARU --}}
-    <div class="content-card mb-4">
-
-        <div class="content-card-header">
-            <div>
-                <h6>Pengajuan Peminjaman Terbaru</h6>
-                <p>Daftar pengajuan peminjaman barang.</p>
-            </div>
-
-            <a href="{{ route('admin.peminjaman.index') }}"
-               class="view-all-link">
-                Lihat semua
+            <a href="{{ route('barang.index') }}" class="admin-welcome-button">
+                Kelola Inventaris
                 <i class="bi bi-arrow-right"></i>
             </a>
         </div>
 
+        <div class="admin-welcome-art">
+            <i class="bi bi-person-workspace"></i>
+        </div>
+    </section>
+
+    {{-- STATISTIK --}}
+    <section class="admin-dashboard-section">
+        <div class="admin-section-heading">
+            <div>
+                <h5>Ringkasan Sistem</h5>
+                <p>Gambaran umum data dan aktivitas inventaris.</p>
+            </div>
+            <span class="admin-section-tag">
+                <i class="bi bi-bar-chart"></i>
+                Overview
+            </span>
+        </div>
+
+        <div class="admin-stat-grid">
+
+            <div class="admin-stat-card">
+                <div class="admin-stat-top">
+                    <div class="admin-stat-icon admin-stat-blue">
+                        <i class="bi bi-box-seam"></i>
+                    </div>
+                    <span class="admin-stat-caption">MASTER DATA</span>
+                </div>
+                <h3>—</h3>
+                <p>Total Inventaris Barang</p>
+                <a href="{{ route('barang.index') }}">
+                    Lihat data barang <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="admin-stat-card">
+                <div class="admin-stat-top">
+                    <div class="admin-stat-icon admin-stat-orange">
+                        <i class="bi bi-arrow-left-right"></i>
+                    </div>
+                    <span class="admin-stat-caption">TRANSAKSI</span>
+                </div>
+                <h3>—</h3>
+                <p>Total Pengajuan Peminjaman</p>
+                <a href="{{ route('admin.peminjaman.index') }}">
+                    Lihat peminjaman <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="admin-stat-card">
+                <div class="admin-stat-top">
+                    <div class="admin-stat-icon admin-stat-green">
+                        <i class="bi bi-calendar-check"></i>
+                    </div>
+                    <span class="admin-stat-caption">TRANSAKSI</span>
+                </div>
+                <h3>—</h3>
+                <p>Total Reservasi Ruangan</p>
+                <a href="{{ route('admin.reservasi.index') }}">
+                    Lihat reservasi <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="admin-stat-card">
+                <div class="admin-stat-top">
+                    <div class="admin-stat-icon admin-stat-purple">
+                        <i class="bi bi-door-open"></i>
+                    </div>
+                    <span class="admin-stat-caption">FASILITAS</span>
+                </div>
+                <h3>—</h3>
+                <p>Total Ruangan</p>
+                <a href="{{ route('ruangan.index') }}">
+                    Lihat data ruangan <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+
+        </div>
+    </section>
+
+    {{-- AKTIVITAS DAN STATUS --}}
+    <section class="admin-dashboard-section">
+        <div class="admin-section-heading">
+            <div>
+                <h5>Monitoring Sistem</h5>
+                <p>Pantau aktivitas dan kondisi inventaris.</p>
+            </div>
+        </div>
+
+        <div class="admin-monitor-grid">
+
+            <div class="admin-panel-card">
+                <div class="admin-panel-heading">
+                    <div>
+                        <h6>Aktivitas Peminjaman</h6>
+                        <p>Ringkasan aktivitas pengajuan peminjaman.</p>
+                    </div>
+                    <span class="admin-panel-icon">
+                        <i class="bi bi-graph-up"></i>
+                    </span>
+                </div>
+
+                <div class="admin-empty-state">
+                    <div class="admin-empty-icon">
+                        <i class="bi bi-bar-chart-line"></i>
+                    </div>
+                    <h6>Grafik Belum Tersedia</h6>
+                    <p>
+                        Data aktivitas peminjaman akan ditampilkan
+                        setelah integrasi data backend.
+                    </p>
+                </div>
+            </div>
+
+            <div class="admin-panel-card">
+                <div class="admin-panel-heading">
+                    <div>
+                        <h6>Status Inventaris</h6>
+                        <p>Ringkasan kondisi barang.</p>
+                    </div>
+                    <span class="admin-panel-icon">
+                        <i class="bi bi-pie-chart"></i>
+                    </span>
+                </div>
+
+                <div class="admin-empty-state">
+                    <div class="admin-empty-icon">
+                        <i class="bi bi-boxes"></i>
+                    </div>
+                    <h6>Data Belum Tersedia</h6>
+                    <p>
+                        Informasi kondisi dan ketersediaan barang
+                        akan ditampilkan setelah integrasi backend.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    {{-- AKSES CEPAT --}}
+    <section class="admin-dashboard-section">
+        <div class="admin-section-heading">
+            <div>
+                <h5>Akses Cepat</h5>
+                <p>Menu yang sering digunakan Administrator.</p>
+            </div>
+        </div>
+
+        <div class="admin-quick-grid">
+
+            <a href="{{ route('barang.index') }}" class="admin-quick-card">
+                <span class="admin-quick-icon admin-stat-blue">
+                    <i class="bi bi-box-seam"></i>
+                </span>
+                <span>
+                    <strong>Data Barang</strong>
+                    <small>Kelola inventaris</small>
+                </span>
+                <i class="bi bi-arrow-up-right admin-quick-arrow"></i>
+            </a>
+
+            <a href="{{ route('kategori.index') }}" class="admin-quick-card">
+                <span class="admin-quick-icon admin-stat-orange">
+                    <i class="bi bi-tags"></i>
+                </span>
+                <span>
+                    <strong>Kategori Barang</strong>
+                    <small>Kelola kategori</small>
+                </span>
+                <i class="bi bi-arrow-up-right admin-quick-arrow"></i>
+            </a>
+
+            <a href="{{ route('admin.peminjaman.index') }}" class="admin-quick-card">
+                <span class="admin-quick-icon admin-stat-green">
+                    <i class="bi bi-clipboard-check"></i>
+                </span>
+                <span>
+                    <strong>Peminjaman</strong>
+                    <small>Periksa pengajuan</small>
+                </span>
+                <i class="bi bi-arrow-up-right admin-quick-arrow"></i>
+            </a>
+
+            <a href="{{ route('admin.reservasi.index') }}" class="admin-quick-card">
+                <span class="admin-quick-icon admin-stat-purple">
+                    <i class="bi bi-calendar-check"></i>
+                </span>
+                <span>
+                    <strong>Reservasi</strong>
+                    <small>Kelola reservasi</small>
+                </span>
+                <i class="bi bi-arrow-up-right admin-quick-arrow"></i>
+            </a>
+
+        </div>
+    </section>
+
+    {{-- PENGAJUAN TERBARU --}}
+    <section class="admin-panel-card admin-dashboard-section">
+        <div class="admin-panel-heading">
+            <div>
+                <h6>Pengajuan Peminjaman Terbaru</h6>
+                <p>Daftar pengajuan peminjaman barang dari Staff.</p>
+            </div>
+
+            <a href="{{ route('admin.peminjaman.index') }}" class="admin-view-all">
+                Lihat semua <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+
         <div class="table-responsive">
-            <table class="table dashboard-table align-middle mb-0">
+            <table class="table admin-dashboard-table">
                 <thead>
                     <tr>
                         <th>Nama Peminjam</th>
@@ -224,39 +298,35 @@
                         <th>Status</th>
                     </tr>
                 </thead>
-
                 <tbody>
                     <tr>
-                        <td colspan="4" class="empty-table">
-                            <i class="bi bi-inbox"></i>
-                            <p>Data pengajuan belum dihubungkan.</p>
+                        <td colspan="4">
+                            <div class="admin-table-empty">
+                                <i class="bi bi-inbox"></i>
+                                <span>Data pengajuan belum dihubungkan.</span>
+                            </div>
                         </td>
                     </tr>
                 </tbody>
             </table>
         </div>
-
-    </div>
-
+    </section>
 
     {{-- RESERVASI TERBARU --}}
-    <div class="content-card">
-
-        <div class="content-card-header">
+    <section class="admin-panel-card admin-dashboard-section">
+        <div class="admin-panel-heading">
             <div>
                 <h6>Reservasi Ruangan Terbaru</h6>
                 <p>Daftar pengajuan reservasi ruangan.</p>
             </div>
 
-            <a href="{{ route('admin.reservasi.index') }}"
-               class="view-all-link">
-                Lihat semua
-                <i class="bi bi-arrow-right"></i>
+            <a href="{{ route('admin.reservasi.index') }}" class="admin-view-all">
+                Lihat semua <i class="bi bi-arrow-right"></i>
             </a>
         </div>
 
         <div class="table-responsive">
-            <table class="table dashboard-table align-middle mb-0">
+            <table class="table admin-dashboard-table">
                 <thead>
                     <tr>
                         <th>Nama Pemohon</th>
@@ -265,18 +335,19 @@
                         <th>Status</th>
                     </tr>
                 </thead>
-
                 <tbody>
                     <tr>
-                        <td colspan="4" class="empty-table">
-                            <i class="bi bi-inbox"></i>
-                            <p>Data reservasi belum dihubungkan.</p>
+                        <td colspan="4">
+                            <div class="admin-table-empty">
+                                <i class="bi bi-inbox"></i>
+                                <span>Data reservasi belum dihubungkan.</span>
+                            </div>
                         </td>
                     </tr>
                 </tbody>
             </table>
         </div>
+    </section>
 
-    </div>
-
+</div>
 @endsection
