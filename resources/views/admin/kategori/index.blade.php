@@ -13,6 +13,12 @@
     </div>
 @endif
 
+@if(session('error'))
+    <div class="alert alert-danger">
+        {{ session('error') }}
+    </div>
+@endif
+
 <a href="{{ route('admin.dashboard') }}"
    class="btn btn-secondary mb-3">
     Kembali
@@ -26,6 +32,22 @@
             + Tambah Kategori
         </a>
 
+        <form method="GET" action="{{ route('kategori.index') }}" class="row g-2 mb-3">
+            <div class="col-md-8">
+                <label for="q" class="visually-hidden">Cari kategori</label>
+                <input id="q" type="search" name="q" value="{{ $search }}"
+                    class="form-control" placeholder="Cari nama atau deskripsi kategori">
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-outline-primary">Cari</button>
+                @if($search !== '')
+                    <a href="{{ route('kategori.index') }}" class="btn btn-outline-secondary">Reset</a>
+                @endif
+            </div>
+            @error('q')
+                <div class="col-12 text-danger">{{ $message }}</div>
+            @enderror
+        </form>
 
 <table class="table table-bordered table-striped">
     <thead>
@@ -40,10 +62,11 @@
     <tbody>
         @forelse($kategori as $k)
         <tr>
-            <td>{{ $loop->iteration }}</td>
+            <td>{{ $kategori->firstItem() + $loop->index }}</td>
             <td>{{ $k->nama_kategori }}</td>
             <td>{{ $k->deskripsi ?? '-' }}</td>
             <td>
+                <a href="{{ route('kategori.show', $k->id) }}" class="btn btn-outline-primary btn-sm">Detail</a>
                 <a href="{{ route('kategori.edit', $k->id) }}"
                    class="btn btn-warning btn-sm">
                     Edit
@@ -76,5 +99,7 @@
 
     </div>
 </div>
+
+{{ $kategori->links() }}
 
 @endsection

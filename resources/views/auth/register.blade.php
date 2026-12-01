@@ -1,38 +1,52 @@
-@extends('layouts.app')
+@extends('layout')
 
-@section('judul', 'Registrasi Pengguna')
+@section('title', 'Registrasi Guest')
 
-@section('konten')
-    <h2>Registrasi Sistem Inventaris</h2>
-    <form action="{{ route('register') }}" method="POST" style="background: #f9f9f9; padding: 20px; border: 1px solid #ccc;">
-        @csrf
-        
-        <div style="margin-bottom: 15px;">
-            <label>Nama Lengkap:</label><br>
-            <input type="text" name="nama" required style="width: 100%; padding: 8px;" value="{{ old('nama') }}">
+@section('content')
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h3>Registrasi Akun Guest</h3>
+                <p class="text-muted">Akun yang didaftarkan memiliki akses baca-saja.</p>
+
+                <form action="{{ route('register.process') }}" method="POST">
+                    @csrf
+
+                    <div class="mb-3">
+                        <label for="nama" class="form-label">Nama lengkap</label>
+                        <input id="nama" type="text" name="nama" class="form-control"
+                            value="{{ old('nama') }}" maxlength="100" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input id="email" type="email" name="email" class="form-control"
+                            value="{{ old('email') }}" maxlength="100" autocomplete="email" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Role</label>
+                        <input type="text" class="form-control" value="Guest" disabled>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <input id="password" type="password" name="password" class="form-control"
+                            minlength="8" autocomplete="new-password" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password_confirmation" class="form-label">Konfirmasi password</label>
+                        <input id="password_confirmation" type="password" name="password_confirmation"
+                            class="form-control" minlength="8" autocomplete="new-password" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Daftar</button>
+                    <a href="{{ route('login') }}" class="btn btn-outline-secondary">Kembali ke Login</a>
+                </form>
+            </div>
         </div>
-        
-        <div style="margin-bottom: 15px;">
-            <label>Email:</label><br>
-            <input type="email" name="email" required style="width: 100%; padding: 8px;" value="{{ old('email') }}">
-        </div>
-
-        <div style="margin-bottom: 15px;">
-            <label>Role Akun:</label><br>
-            <input type="text" value="Guest (Tamu)" disabled style="width: 100%; padding: 8px;">
-        </div>
-
-        <div style="margin-bottom: 15px;">
-            <label>Password:</label><br>
-            <input type="password" name="password" required style="width: 100%; padding: 8px;">
-        </div>
-
-        <div style="margin-bottom: 15px;">
-            <label>Konfirmasi Password:</label><br>
-            <input type="password" name="password_confirmation" required style="width: 100%; padding: 8px;">
-        </div>
-
-        <button type="submit" style="padding: 10px 20px; background: #333; color: #fff; border: none;">Daftar</button>
-        <p style="margin-top: 15px;">Sudah punya akun? <a href="{{ route('login') }}">Login di sini</a></p>
-    </form>
+    </div>
+</div>
 @endsection

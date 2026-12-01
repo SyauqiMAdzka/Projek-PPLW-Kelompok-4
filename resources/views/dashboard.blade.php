@@ -1,25 +1,23 @@
-@extends('layouts.app')
+@extends('layout')
 
-@section('judul', 'Dashboard')
+@section('title', 'Dashboard')
 
-@section('konten')
-    <h2>Selamat Datang, {{ auth()->user()->nama }}</h2>
-    <p>Email: {{ auth()->user()->email }}</p>
-    <p>Role Anda saat ini: <strong>{{ auth()->user()->role->nama_role }}</strong></p>
-    <hr>
+@section('content')
+<h2>Selamat datang, {{ auth()->user()->nama }}</h2>
+<p>Email: {{ auth()->user()->email }}</p>
+<p>Role: <strong>{{ auth()->user()->role->nama_role }}</strong></p>
 
-    <h3>Menu Akses Cepat:</h3>
-    <ul>
-        @if(auth()->user()->role->nama_role == 'Admin')
-            <!-- Menu khusus Admin -->
-            <li><a href="{{ route('barang.index') }}">Manajemen Data Barang (CRUD)</a></li>
-        @elseif(auth()->user()->role->nama_role == 'Staff')
-            <!-- Menu khusus Staff -->
-            <li><a href="{{ route('barang.index') }}">Lihat Ketersediaan Barang</a></li>
-            <li><a href="{{ route('staff.peminjaman.create') }}">Ajukan Peminjaman Barang</a></li>
-            <li><a href="{{ route('staff.peminjaman.index') }}">Riwayat Peminjaman Saya</a></li>
-        @elseif(auth()->user()->role->nama_role == 'Guest')
-            <li><a href="{{ route('guest.dashboard') }}">Mode Tamu (Baca Saja)</a></li>
-        @endif
-    </ul>
+<div class="d-flex flex-wrap gap-2 mt-3">
+    @if(auth()->user()->role->nama_role === 'Admin')
+        <a href="{{ route('admin.dashboard') }}" class="btn btn-primary">Dashboard Admin</a>
+        <a href="{{ route('barang.index') }}" class="btn btn-outline-primary">Master Barang</a>
+        <a href="{{ route('admin.laporan.inventaris') }}" class="btn btn-outline-primary">Laporan</a>
+    @elseif(auth()->user()->role->nama_role === 'Staff')
+        <a href="{{ route('staff.dashboard') }}" class="btn btn-success">Dashboard Staff</a>
+        <a href="{{ route('staff.peminjaman.create') }}" class="btn btn-outline-success">Ajukan Peminjaman</a>
+        <a href="{{ route('staff.reservasi.index') }}" class="btn btn-outline-success">Reservasi Ruangan</a>
+    @else
+        <a href="{{ route('guest.dashboard') }}" class="btn btn-outline-primary">Mode Tamu</a>
+    @endif
+</div>
 @endsection

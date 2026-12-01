@@ -32,6 +32,23 @@
 <div class="card shadow-sm">
     <div class="card-body">
 
+        <form method="GET" action="{{ route('barang.index') }}" class="row g-2 mb-3">
+            <div class="col-md-8">
+                <label for="q" class="visually-hidden">Cari barang</label>
+                <input id="q" type="search" name="q" value="{{ $search }}"
+                    class="form-control" placeholder="Cari kode, nama, atau kategori barang">
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-outline-primary">Cari</button>
+                @if($search !== '')
+                    <a href="{{ route('barang.index') }}" class="btn btn-outline-secondary">Reset</a>
+                @endif
+            </div>
+            @error('q')
+                <div class="col-12 text-danger">{{ $message }}</div>
+            @enderror
+        </form>
+
         <table class="table table-bordered table-striped">
             <thead>
                 <tr>
@@ -49,7 +66,7 @@
             <tbody>
                 @forelse($barang as $b)
                 <tr>
-                    <td>{{ $loop->iteration }}</td>
+                    <td>{{ $barang->firstItem() + $loop->index }}</td>
                     <td>{{ $b->kode_barang }}</td>
                     <td>{{ $b->nama_barang }}</td>
                     <td>{{ $b->kategori->nama_kategori ?? '-' }}</td>
@@ -57,6 +74,7 @@
                     <td>{{ $b->stok_tersedia }}</td>
                     <td>{{ $b->kondisi }}</td>
                     <td>
+                    <a href="{{ route('barang.show', $b->id) }}" class="btn btn-outline-primary btn-sm">Detail</a>
                     <a href="{{ route('barang.edit', $b->id) }}"
                         class="btn btn-warning btn-sm">
                         Edit
@@ -88,5 +106,7 @@
 
     </div>
 </div>
+
+{{ $barang->links() }}
 
 @endsection
