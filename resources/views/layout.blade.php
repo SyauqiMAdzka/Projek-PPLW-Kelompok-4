@@ -1,4 +1,15 @@
 
+@php
+    $roleName = auth()->user()->role->nama_role ?? null;
+    $isAdmin = $roleName === 'Admin' || request()->routeIs('admin.*', 'barang.*', 'kategori.*', 'ruangan.*');
+    $isStaff = ! $isAdmin && ($roleName === 'Staff' || request()->routeIs('staff.*'));
+    $isGuest = ! $isAdmin && ! $isStaff;
+    $roleTheme = $isAdmin ? 'admin' : ($isStaff ? 'staff' : 'guest');
+    $roleLabel = $isAdmin
+        ? 'Administrator'
+        : ($isStaff ? 'Staff' : 'Guest');
+@endphp
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -19,17 +30,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="dashboard-body">
-
-@php
-    $roleName = auth()->user()->role->nama_role ?? null;
-    $roleLabel = match ($roleName) {
-        'Admin' => 'Administrator',
-        'Staff' => 'Staff',
-        'Guest' => 'Guest',
-        default => 'Pengunjung',
-    };
-@endphp
+<body class="dashboard-body role-{{ $roleTheme }}">
 
 <div class="dashboard-wrapper" id="dashboardWrapper">
 
@@ -41,7 +42,7 @@
         </div>
 
         <div class="rail-menu">
-            @if ($roleName === 'Admin')
+            @if ($isAdmin)
                 <a href="{{ route('admin.dashboard') }}" class="rail-item {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" title="Dashboard">
                     <i class="bi bi-grid"></i>
                 </a>
@@ -54,7 +55,7 @@
                 <a href="{{ route('admin.reservasi.index') }}" class="rail-item {{ request()->routeIs('admin.reservasi.*') ? 'active' : '' }}" title="Reservasi Ruangan">
                     <i class="bi bi-door-open"></i>
                 </a>
-            @elseif ($roleName === 'Staff')
+            @elseif ($isStaff)
                 <a href="{{ route('staff.dashboard') }}" class="rail-item {{ request()->routeIs('staff.dashboard') ? 'active' : '' }}" title="Dashboard">
                     <i class="bi bi-grid"></i>
                 </a>
@@ -107,7 +108,16 @@
         </div>
 
         <div class="sidebar-content">
-            @if ($roleName === 'Admin')
+            @hasSection('sidebar-menu')
+                @yield('sidebar-menu')
+                @if ($isAdmin)
+                    <p class="menu-label">LAPORAN</p>
+                    <a href="{{ route('admin.laporan.inventaris') }}" class="menu-item {{ request()->routeIs('admin.laporan.*') ? 'active' : '' }}">
+                        <i class="bi bi-file-earmark-bar-graph"></i><span>Laporan Inventaris</span>
+                    </a>
+                @endif
+            @else
+            @if ($isAdmin)
                 <p class="menu-label">MENU UTAMA</p>
                 <a href="{{ route('admin.dashboard') }}" class="menu-item {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
                     <i class="bi bi-grid"></i><span>Dashboard</span>
@@ -133,7 +143,7 @@
                 <a href="{{ route('admin.laporan.inventaris') }}" class="menu-item {{ request()->routeIs('admin.laporan.*') ? 'active' : '' }}">
                     <i class="bi bi-file-earmark-bar-graph"></i><span>Laporan Inventaris</span>
                 </a>
-            @elseif ($roleName === 'Staff')
+            @elseif ($isStaff)
                 <p class="menu-label">MENU UTAMA</p>
                 <a href="{{ route('staff.dashboard') }}" class="menu-item {{ request()->routeIs('staff.dashboard') ? 'active' : '' }}">
                     <i class="bi bi-grid"></i><span>Dashboard</span>
@@ -165,6 +175,7 @@
                     </a>
                 @endguest
             @endif
+            @endif
         </div>
 
         <div class="sidebar-info">
@@ -191,7 +202,8 @@
                 <button class="mobile-menu-button"
                         type="button"
                         id="mobileMenuToggle"
-                        aria-label="Buka menu">
+                        aria-label="Buka menu"
+                        aria-expanded="false">
                     <i class="bi bi-list"></i>
                 </button>
 

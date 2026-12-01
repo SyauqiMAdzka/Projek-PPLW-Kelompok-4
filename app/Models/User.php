@@ -47,7 +47,6 @@ class User extends Authenticatable
     {
         return $this->hasMany(ReservasiRuangan::class, 'user_id');
     }
-
     public function pengajuan()
     {
         return $this->hasMany(Pengajuan::class, 'staff_id');

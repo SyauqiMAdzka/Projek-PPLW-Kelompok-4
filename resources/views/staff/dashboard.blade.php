@@ -3,43 +3,96 @@
 
 @section('title', 'Dashboard Staff')
 
-@section('navbar-color', 'bg-success')
+@section('role-label', 'Staff')
+
+@section('page-heading', 'Dashboard Staff')
+
+@section('page-subtitle', 'Akses layanan peminjaman barang dan reservasi ruangan.')
+
+@section('info-title', 'Panel Staff')
+
+@section('info-description', 'Ajukan peminjaman barang dan penggunaan ruangan.')
 
 @section('content')
 
-<h3>Dashboard Staff</h3>
+    {{-- WELCOME --}}
+    <div class="welcome-card welcome-staff mb-4">
+        <div>
+            <span class="welcome-label">STAFF PANEL</span>
 
-<p class="text-muted">
-    Selamat datang, {{ Auth::user()->nama }}.
-</p>
+            <h4>
+                Selamat datang, {{ Auth::user()->nama }}!
+            </h4>
 
-<div class="row mt-4">
+            <p>
+                Gunakan layanan sistem untuk mengajukan peminjaman barang
+                dan reservasi ruangan sesuai kebutuhan.
+            </p>
+        </div>
 
-    <div class="col-md-6 mb-3">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h5>Peminjaman Barang</h5>
-                <p>Ajukan peminjaman barang kantor.</p>
-                <a href="{{ route('staff.peminjaman.create') }}" class="btn btn-success btn-sm">
+        <div class="welcome-icon">
+            <i class="bi bi-person-workspace"></i>
+        </div>
+    </div>
+
+
+    {{-- LAYANAN STAFF --}}
+    <div class="section-heading">
+        <h5>Layanan Staff</h5>
+        <p>Pilih layanan yang ingin kamu gunakan.</p>
+    </div>
+
+    <div class="row g-3">
+
+        {{-- PEMINJAMAN BARANG --}}
+        <div class="col-md-6">
+            <div class="dashboard-card h-100">
+
+                <div class="dashboard-card-icon green">
+                    <i class="bi bi-box-seam"></i>
+                </div>
+
+                <h6>Peminjaman Barang</h6>
+
+                <p>
+                    Ajukan peminjaman barang yang dibutuhkan
+                    untuk menunjang aktivitas.
+                </p>
+
+                <a href="{{ route('staff.peminjaman.create') }}"
+                   class="dashboard-link">
                     Ajukan Peminjaman
+                    <i class="bi bi-arrow-right"></i>
                 </a>
+
             </div>
         </div>
-    </div>
 
-    <div class="col-md-6 mb-3">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h5>Reservasi Ruangan</h5>
+
+        {{-- RESERVASI RUANGAN --}}
+        <div class="col-md-6">
+            <div class="dashboard-card h-100">
+
+                <div class="dashboard-card-icon blue">
+                    <i class="bi bi-calendar-check"></i>
+                </div>
+
+                <h6>Reservasi Ruangan</h6>
+
+                <p>
+                    Lihat layanan reservasi dan ajukan penggunaan
+                    ruangan sesuai kebutuhan.
+                </p>
+
                 <a href="{{ route('staff.reservasi.index') }}"
-                    class="btn btn-success">
-                    Reservasi Ruangan
+                   class="dashboard-link">
+                    Buka Reservasi
+                    <i class="bi bi-arrow-right"></i>
                 </a>
-                <p>Ajukan penggunaan ruangan kantor.</p>
+
             </div>
         </div>
-    </div>
 
-</div>
+    </div>
 
 @endsection
