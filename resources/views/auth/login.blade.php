@@ -1,114 +1,86 @@
-@extends('layouts.guest')
 
-@section('title', 'Login - Office Inventory')
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Sistem Inventaris</title>
 
-@section('content')
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+</head>
+<body class="bg-light">
 
-<div class="auth-page">
+<div class="container">
+    <div class="row justify-content-center align-items-center min-vh-100">
 
-    <div class="auth-card">
+        <div class="col-md-5 col-lg-4">
 
-        <div class="auth-header">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
 
-            <h1>Login</h1>
+                    <h3 class="text-center mb-2">
+                        OffseT
+                    </h3>
 
-            <p>
-                Access inventory & procurement
-            </p>
+                    <p class="text-center text-muted mb-4">
+                        Silakan login terlebih dahulu
+                    </p>
 
-        </div>
+                    @if(session('error'))
+                        <div class="alert alert-danger">
+                            {{ session('error') }}
+                        </div>
+                    @endif
 
+                    @if($errors->any())
+                        <div class="alert alert-danger">
+                            @foreach($errors->all() as $error)
+                                <div>{{ $error }}</div>
+                            @endforeach
+                        </div>
+                    @endif
 
-        <div class="auth-form">
+                    <form action="{{ route('login.process') }}" method="POST">
+                        @csrf
 
-            <form action="{{ route('login.proses') }}" method="POST">
-                @csrf
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email"
+                                   name="email"
+                                   class="form-control"
+                                   value="{{ old('email') }}"
+                                   required>
+                        </div>
 
-            <div class="form-group">
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password"
+                                   name="password"
+                                   class="form-control"
+                                   required>
+                        </div>
 
-                <label for="email">
-                    Email
-                </label>
+                        <button type="submit" class="btn btn-primary w-100">
+                            Login
+                        </button>
 
-                <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    placeholder="username@mail.com"
-                >
+                    </form>
 
-            </div>
-
-
-            <div class="form-group">
-
-                <label for="login-password">
-                    Password
-                </label>
-
-                <div class="password-wrapper">
-
-                    <input
-                        type="password"
-                        id="login-password"
-                        name="password"
-                        placeholder="Password"
-                    >
-
-                    <button
-                        type="button"
-                        class="password-toggle"
-                        id="toggleLoginPassword"
-                    >
-                        Show
-                    </button>
+                    <p class="text-center mt-3 mb-0">
+                        Belum memiliki akun tamu? <a href="{{ route('register') }}">Daftar sebagai Guest</a>
+                    </p>
 
                 </div>
-
             </div>
 
-
-            <div class="login-options">
-
-                <label>
-                    <input
-                        type="checkbox"
-                        name="remember"
-                    >
-
-                    Remember me
-                </label>
-
-                <a href="#">
-                    Forgot password?
-                </a>
-
-            </div>
-
-
-            <button
-                type="submit"
-                class="btn-primary"
-            >
-                Login
-            </button>
-
-        </div>
-
-
-        <div class="auth-footer">
-
-            <p>
-                Don't have an account?
-                <a href="/register">
-                    Sign up
-                </a>
+            <p class="text-center text-muted mt-3">
+                Sistem Peminjaman Barang dan Reservasi Ruangan
             </p>
 
         </div>
-
     </div>
-
 </div>
 
-@endsection
+</body>
+</html>
