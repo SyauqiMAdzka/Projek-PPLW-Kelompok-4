@@ -7,18 +7,30 @@ use Illuminate\Database\Eloquent\Model;
 class Barang extends Model
 {
     protected $table = 'barang';
+
+    public $timestamps = false;
+
     protected $fillable = [
+        'kategori_id',
+        'kode_barang',
         'nama_barang',
-        'jumlah_barang',
-        'harga_barang',
-        'tanggal_masuk',
-        'tanggal_keluar',
-        'kondisi_barang',
-        'id_jenis_barang',
-        'id_lokasi_barang'
+        'stok_total',
+        'stok_tersedia',
+        'kondisi',
     ];
 
-    public function pengajuan(){
-        return $this->hasMany(Pengajuan::class, 'id_barang');
+    public function kategori()
+    {
+        return $this->belongsTo(KategoriBarang::class, 'kategori_id');
+    }
+
+    public function detailPeminjaman()
+    {
+        return $this->hasMany(DetailPeminjaman::class, 'barang_id');
+    }
+
+    public function pengajuan()
+    {
+        return $this->hasMany(Pengajuan::class, 'barang_id');
     }
 }
