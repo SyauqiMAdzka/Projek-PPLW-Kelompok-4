@@ -61,7 +61,7 @@
                     </div>
                     <span class="admin-stat-caption">MASTER DATA</span>
                 </div>
-                <h3>—</h3>
+                <h3>{{ number_format($stats['totalBarang']) }}</h3>
                 <p>Total Inventaris Barang</p>
                 <a href="{{ route('barang.index') }}">
                     Lihat data barang <i class="bi bi-arrow-right"></i>
@@ -75,8 +75,9 @@
                     </div>
                     <span class="admin-stat-caption">TRANSAKSI</span>
                 </div>
-                <h3>—</h3>
-                <p>Total Pengajuan Peminjaman</p>
+                <h3>{{ number_format($stats['totalPeminjaman']) }}</h3>
+                <p>Total Peminjaman</p>
+                <small class="text-warning">{{ number_format($stats['peminjamanMenunggu']) }} menunggu keputusan</small>
                 <a href="{{ route('admin.peminjaman.index') }}">
                     Lihat peminjaman <i class="bi bi-arrow-right"></i>
                 </a>
@@ -89,8 +90,9 @@
                     </div>
                     <span class="admin-stat-caption">TRANSAKSI</span>
                 </div>
-                <h3>—</h3>
+                <h3>{{ number_format($stats['totalReservasi']) }}</h3>
                 <p>Total Reservasi Ruangan</p>
+                <small class="text-warning">{{ number_format($stats['reservasiMenunggu']) }} menunggu keputusan</small>
                 <a href="{{ route('admin.reservasi.index') }}">
                     Lihat reservasi <i class="bi bi-arrow-right"></i>
                 </a>
@@ -103,8 +105,9 @@
                     </div>
                     <span class="admin-stat-caption">FASILITAS</span>
                 </div>
-                <h3>—</h3>
+                <h3>{{ number_format($stats['totalRuangan']) }}</h3>
                 <p>Total Ruangan</p>
+                <small class="text-muted">{{ number_format($stats['ruanganAktif']) }} ruangan aktif</small>
                 <a href="{{ route('ruangan.index') }}">
                     Lihat data ruangan <i class="bi bi-arrow-right"></i>
                 </a>
@@ -135,15 +138,23 @@
                     </span>
                 </div>
 
-                <div class="admin-empty-state">
-                    <div class="admin-empty-icon">
-                        <i class="bi bi-bar-chart-line"></i>
+                <div class="admin-monitor-list">
+                    @forelse($loanStatusCounts as $statusCount)
+                        <div class="admin-monitor-row">
+                            <span>{{ $statusCount->status }}</span>
+                            <strong>{{ number_format($statusCount->total) }}</strong>
+                        </div>
+                    @empty
+                        <div class="admin-empty-state">
+                            <div class="admin-empty-icon"><i class="bi bi-inbox"></i></div>
+                            <h6>Belum Ada Peminjaman</h6>
+                            <p>Pengajuan peminjaman akan diringkas di sini setelah Staff mengirim pengajuan.</p>
+                        </div>
+                    @endforelse
+                    <div class="admin-monitor-row admin-monitor-row-total">
+                        <span>Stok tersedia</span>
+                        <strong>{{ number_format($stats['stokTersedia']) }} / {{ number_format($stats['totalUnit']) }} unit</strong>
                     </div>
-                    <h6>Grafik Belum Tersedia</h6>
-                    <p>
-                        Data aktivitas peminjaman akan ditampilkan
-                        setelah integrasi data backend.
-                    </p>
                 </div>
             </div>
 
@@ -158,15 +169,25 @@
                     </span>
                 </div>
 
-                <div class="admin-empty-state">
-                    <div class="admin-empty-icon">
-                        <i class="bi bi-boxes"></i>
+                <div class="admin-monitor-list">
+                    <div class="admin-monitor-row">
+                        <span>Stok habis</span>
+                        <strong class="{{ $stats['stokHabis'] > 0 ? 'text-danger' : 'text-success' }}">
+                            {{ number_format($stats['stokHabis']) }} jenis barang
+                        </strong>
                     </div>
-                    <h6>Data Belum Tersedia</h6>
-                    <p>
-                        Informasi kondisi dan ketersediaan barang
-                        akan ditampilkan setelah integrasi backend.
-                    </p>
+                    @forelse($inventoryConditions as $condition)
+                        <div class="admin-monitor-row">
+                            <span>Kondisi {{ $condition->kondisi }}</span>
+                            <strong>{{ number_format($condition->total) }} jenis</strong>
+                        </div>
+                    @empty
+                        <div class="admin-empty-state">
+                            <div class="admin-empty-icon"><i class="bi bi-boxes"></i></div>
+                            <h6>Belum Ada Data Inventaris</h6>
+                            <p>Tambahkan barang untuk melihat ringkasan kondisi dan ketersediaan stok.</p>
+                        </div>
+                    @endforelse
                 </div>
             </div>
 
@@ -255,14 +276,21 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr>
-                        <td colspan="4">
-                            <div class="admin-table-empty">
-                                <i class="bi bi-inbox"></i>
-                                <span>Data pengajuan belum dihubungkan.</span>
-                            </div>
-                        </td>
-                    </tr>
+                    @forelse($latestPeminjaman as $item)
+                        <tr>
+                            <td>{{ $item->user->nama ?? 'Pengguna tidak tersedia' }}</td>
+                            <td>
+                                {{ $item->detailPeminjaman->take(2)->map(fn ($detail) => $detail->barang->nama_barang ?? 'Barang dihapus')->implode(', ') }}
+                                @if($item->detailPeminjaman->count() > 2)
+                                    <span class="text-muted">+{{ $item->detailPeminjaman->count() - 2 }} lainnya</span>
+                                @endif
+                            </td>
+                            <td>{{ \Carbon\Carbon::parse($item->tanggal_pengajuan)->format('d M Y, H:i') }}</td>
+                            <td><span class="badge text-bg-light border">{{ $item->status }}</span></td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="4"><div class="admin-table-empty"><i class="bi bi-inbox"></i><span>Belum ada pengajuan peminjaman.</span></div></td></tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>
@@ -292,14 +320,16 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr>
-                        <td colspan="4">
-                            <div class="admin-table-empty">
-                                <i class="bi bi-inbox"></i>
-                                <span>Data reservasi belum dihubungkan.</span>
-                            </div>
-                        </td>
-                    </tr>
+                    @forelse($latestReservasi as $item)
+                        <tr>
+                            <td>{{ $item->user->nama ?? 'Pengguna tidak tersedia' }}</td>
+                            <td>{{ $item->ruangan->nama_ruangan ?? 'Ruangan tidak tersedia' }}</td>
+                            <td>{{ \Carbon\Carbon::parse($item->tanggal)->format('d M Y') }} · {{ substr((string) $item->jam_mulai, 0, 5) }}–{{ substr((string) $item->jam_selesai, 0, 5) }}</td>
+                            <td><span class="badge text-bg-light border">{{ $item->status }}</span></td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="4"><div class="admin-table-empty"><i class="bi bi-inbox"></i><span>Belum ada pengajuan reservasi.</span></div></td></tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>

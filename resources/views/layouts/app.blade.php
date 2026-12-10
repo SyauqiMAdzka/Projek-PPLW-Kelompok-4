@@ -1,7 +1,7 @@
 @extends('layout')
 
 @section('title')
-    @yield('judul', 'Sistem Inventaris')
+    @yield('judul', 'Dashboard')
 @endsection
 
 @section('content')

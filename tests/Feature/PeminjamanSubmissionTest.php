@@ -215,6 +215,14 @@ class PeminjamanSubmissionTest extends TestCase
         $response->assertRedirect(route('staff.peminjaman.index'));
         $response->assertSessionHas('success');
 
+        $page = $this->get(route('staff.peminjaman.index'))
+            ->assertOk()
+            ->assertSeeText('Pengajuan peminjaman berhasil dikirim.');
+        $this->assertSame(
+            1,
+            substr_count($page->getContent(), 'Pengajuan peminjaman berhasil dikirim.')
+        );
+
         $peminjaman = Peminjaman::with('detailPeminjaman')->firstOrFail();
 
         $this->assertSame($staff->id, $peminjaman->user_id);

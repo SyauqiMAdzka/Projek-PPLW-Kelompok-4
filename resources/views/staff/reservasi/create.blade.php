@@ -18,11 +18,16 @@
             </p>
         </div>
 
-        <a href="{{ route('staff.reservasi.index') }}"
-           class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left me-1"></i>
-            Kembali ke Riwayat
-        </a>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('availability.ruangan') }}" class="btn btn-outline-success">
+                <i class="bi bi-calendar3 me-1"></i>
+                Lihat Kalender Ketersediaan
+            </a>
+            <a href="{{ route('staff.reservasi.index') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>
+                Kembali ke Riwayat
+            </a>
+        </div>
     </div>
 
     {{-- INFORMASI --}}
@@ -38,28 +43,6 @@
             </div>
         </div>
     </div>
-
-    {{-- ERROR UMUM --}}
-    @if(session('error'))
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <i class="bi bi-exclamation-circle me-2"></i>
-            {{ session('error') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    @endif
-
-    @if($errors->any())
-        <div class="alert alert-danger">
-            <div class="fw-semibold mb-1">
-                Pengajuan belum dapat dikirim.
-            </div>
-            <ul class="mb-0 ps-3">
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
 
     <form action="{{ route('staff.reservasi.store') }}" method="POST">
         @csrf
@@ -98,7 +81,7 @@
 
                                 @foreach($ruangan as $r)
                                     <option value="{{ $r->id }}"
-                                        {{ old('ruangan_id') == $r->id ? 'selected' : '' }}>
+                                        {{ old('ruangan_id', $prefill['ruangan_id'] ?? '') == $r->id ? 'selected' : '' }}>
                                         {{ $r->nama_ruangan }} - {{ $r->lokasi }}
                                     </option>
                                 @endforeach
@@ -124,7 +107,7 @@
                                 name="tanggal"
                                 id="tanggal"
                                 class="form-control @error('tanggal') is-invalid @enderror"
-                                value="{{ old('tanggal') }}"
+                                value="{{ old('tanggal', $prefill['tanggal'] ?? '') }}"
                                 min="{{ date('Y-m-d') }}"
                                 required>
 
@@ -145,7 +128,7 @@
                                     name="jam_mulai"
                                     id="jam_mulai"
                                     class="form-control @error('jam_mulai') is-invalid @enderror"
-                                    value="{{ old('jam_mulai') }}"
+                                    value="{{ old('jam_mulai', $prefill['jam_mulai'] ?? '') }}"
                                     required>
 
                                 @error('jam_mulai')
@@ -163,12 +146,16 @@
                                     name="jam_selesai"
                                     id="jam_selesai"
                                     class="form-control @error('jam_selesai') is-invalid @enderror"
-                                    value="{{ old('jam_selesai') }}"
+                                    value="{{ old('jam_selesai', $prefill['jam_selesai'] ?? '') }}"
                                     required>
 
                                 @error('jam_selesai')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
+                            </div>
+
+                            <div class="form-text mb-4">
+                                Jam reservasi tersedia setiap hari pukul 08.00–17.00. Jadwal yang masih menunggu persetujuan juga dianggap terpakai.
                             </div>
                         </div>
 

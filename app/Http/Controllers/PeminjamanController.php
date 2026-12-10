@@ -65,7 +65,9 @@ class PeminjamanController extends Controller
     {
         $peminjaman = Peminjaman::where('user_id', $request->user()->id)
             ->with([
+                'user',
                 'detailPeminjaman.barang',
+                'detailPeminjaman.detailSerahTerima.detailPengembalian',
                 'persetujuanPeminjaman.admin',
                 'serahTerima.admin',
                 'serahTerima.detailSerahTerima.detailPengembalian',
@@ -415,15 +417,16 @@ class PeminjamanController extends Controller
         return view('staff.peminjaman.index', compact('peminjaman'));
     }
 
-    public function create()
+    public function create(Request $request)
     {
         $barang = Barang::with('kategori')
             ->where('stok_tersedia', '>', 0)
             ->orderBy('nama_barang')
             ->get();
         $keperluanOptions = self::COMMON_PURPOSES;
+        $borrower = $request->user();
 
-        return view('staff.peminjaman.create', compact('barang', 'keperluanOptions'));
+        return view('staff.peminjaman.create', compact('barang', 'keperluanOptions', 'borrower'));
     }
 
     public function store(Request $request)

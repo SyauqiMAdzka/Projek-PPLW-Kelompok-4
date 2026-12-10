@@ -1,6 +1,36 @@
+import QRCode from 'qrcode';
 import './dashboard.js';
 
 document.addEventListener('DOMContentLoaded', function () {
+    const loanQrCanvas = document.getElementById('loanRequestQr');
+
+    if (loanQrCanvas) {
+        QRCode.toCanvas(loanQrCanvas, loanQrCanvas.dataset.qrValue, {
+            width: 220,
+            margin: 2,
+            color: {
+                dark: '#173c2b',
+                light: '#ffffff',
+            },
+        }).then(function () {
+            document.getElementById('loanQrStatus').textContent = 'Siap dipindai.';
+        }).catch(function (error) {
+            document.getElementById('loanQrStatus').textContent = 'QR tidak dapat ditampilkan. Muat ulang halaman untuk mencoba kembali.';
+            console.error('Gagal membuat QR pengajuan peminjaman.', error);
+        });
+    }
+
+    const printLoanQr = document.getElementById('printLoanQr');
+    if (printLoanQr) {
+        printLoanQr.addEventListener('click', function () {
+            document.body.classList.add('printing-loan-qr');
+            window.print();
+        });
+
+        window.addEventListener('afterprint', function () {
+            document.body.classList.remove('printing-loan-qr');
+        });
+    }
 
     document.querySelectorAll('.password-wrapper').forEach(function (wrapper) {
 
@@ -15,61 +45,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const isPasswordHidden = passwordInput.type === 'password';
             passwordInput.type = isPasswordHidden ? 'text' : 'password';
-            togglePassword.textContent = isPasswordHidden ? 'Hide' : 'Show';
+            togglePassword.textContent = isPasswordHidden ? 'Sembunyikan' : 'Lihat';
             togglePassword.setAttribute('aria-pressed', String(isPasswordHidden));
 
         });
 
     });
 });
-    const otpInputs = document.querySelectorAll('.otp-input');
-
-otpInputs.forEach((input, index) => {
-
-    input.addEventListener('input', (event) => {
-
-        event.target.value = event.target.value.replace(/\D/g, '');
-
-        if (event.target.value && index < otpInputs.length - 1) {
-            otpInputs[index + 1].focus();
-        }
-
-    });
-
-    input.addEventListener('keydown', (event) => {
-
-        if (
-            event.key === 'Backspace' &&
-            !input.value &&
-            index > 0
-        ) {
-            otpInputs[index - 1].focus();
-        }
-
-    });
-
-});
-    let timeLeft = 120;
-
-const timer = document.getElementById('timer');
-
-if (timer) {
-
-    const countdown = setInterval(() => {
-
-        const minutes = Math.floor(timeLeft / 60);
-        const seconds = timeLeft % 60;
-
-        timer.textContent =
-            `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
-
-        timeLeft--;
-
-        if (timeLeft < 0) {
-            clearInterval(countdown);
-            timer.textContent = 'Expired';
-        }
-
-    }, 1000);
-
-}

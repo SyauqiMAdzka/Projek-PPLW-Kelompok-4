@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Inventora - Admin Dashboard</title>
+    <title>Dashboard Admin | OffseT — Office Asset Tracker</title>
 
     @vite([
         'resources/css/dashboard.css',
@@ -25,7 +25,8 @@
             <div class="brand-icon">◆</div>
 
             <div>
-                <h2>Inventora</h2>
+                <h2>OffseT</h2>
+                <span>Office Asset Tracker</span>
                 <span>Admin Office</span>
             </div>
         </div>

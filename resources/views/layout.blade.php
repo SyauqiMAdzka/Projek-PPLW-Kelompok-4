@@ -16,7 +16,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>@yield('title', 'Sistem Inventaris')</title>
+    <title>@yield('title', 'OffseT') | OffseT — Office Asset Tracker</title>
 
     {{-- Bootstrap --}}
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
@@ -38,7 +38,7 @@
     <aside class="icon-rail">
 
         <div class="rail-brand">
-            <span>SI</span>
+            <span>OT</span>
         </div>
 
         <div class="rail-menu">
@@ -97,17 +97,28 @@
 
         <div class="sidebar-header">
             <div class="sidebar-brand">
-                <h5>Sistem Inventaris</h5>
+                <h5>OffseT</h5>
+                <small class="d-block text-muted">Office Asset Tracker</small>
                 <small>@yield('role-label', $roleLabel)</small>
             </div>
         </div>
 
         <div class="sidebar-search">
             <i class="bi bi-search"></i>
-            <input type="search" placeholder="Cari menu..." aria-label="Cari menu">
+            <input
+                type="search"
+                id="sidebarMenuSearch"
+                placeholder="Cari menu..."
+                aria-label="Cari menu"
+                aria-controls="sidebarMenuList"
+                aria-describedby="sidebarSearchEmpty"
+                autocomplete="off">
         </div>
 
-        <div class="sidebar-content">
+        <div class="sidebar-content" id="sidebarMenuList">
+            <p class="sidebar-search-empty" id="sidebarSearchEmpty" role="status" hidden>
+                Menu tidak ditemukan.
+            </p>
             @hasSection('sidebar-menu')
                 @yield('sidebar-menu')
                 @if ($isAdmin)
@@ -155,6 +166,9 @@
                 <a href="{{ route('staff.reservasi.index') }}" class="menu-item {{ request()->routeIs('staff.reservasi.*') ? 'active' : '' }}">
                     <i class="bi bi-calendar-check"></i><span>Reservasi Ruangan</span>
                 </a>
+                <a href="{{ route('availability.ruangan') }}" class="menu-item {{ request()->routeIs('availability.ruangan') ? 'active' : '' }}">
+                    <i class="bi bi-calendar3"></i><span>Ketersediaan Ruangan</span>
+                </a>
             @else
                 <p class="menu-label">MENU PENGUNJUNG</p>
                 <a href="{{ route('guest.dashboard') }}" class="menu-item {{ request()->routeIs('guest.dashboard') ? 'active' : '' }}">
@@ -184,7 +198,7 @@
             </div>
 
             <div class="sidebar-info-text">
-                <strong>@yield('info-title', 'Sistem Inventaris')</strong>
+                <strong>@yield('info-title', 'OffseT')</strong>
                 <p>@yield('info-description', 'Akses sesuai peran dan hak pengguna.')</p>
             </div>
         </div>
@@ -208,7 +222,7 @@
                 </button>
 
                 <span class="topbar-title">
-                    Sistem Inventaris
+                    OffseT
                 </span>
             </div>
 
@@ -254,7 +268,7 @@
 
             <div class="page-header">
                 <div>
-                    <h4>@yield('page-heading', $roleName === 'Admin' ? 'Dashboard Admin' : ($roleName === 'Staff' ? 'Dashboard Staff' : 'Sistem Inventaris'))</h4>
+                    <h4>@yield('page-heading', $roleName === 'Admin' ? 'Dashboard Admin' : ($roleName === 'Staff' ? 'Dashboard Staff' : 'OffseT'))</h4>
                     <p>@yield('page-subtitle', 'Selamat datang di sistem inventaris.')</p>
                 </div>
             </div>

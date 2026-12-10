@@ -25,27 +25,27 @@
         </a>
     </div>
 
-    {{-- ERROR SUMMARY --}}
-    @if($errors->any())
-        <div class="alert alert-danger">
-            <div class="fw-semibold mb-2">
-                <i class="bi bi-exclamation-circle me-1"></i>
-                Pengajuan belum dapat dikirim.
-            </div>
-
-            <ul class="mb-0 ps-3">
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
     <form action="{{ route('staff.peminjaman.store') }}"
           method="POST"
           id="form-peminjaman">
 
         @csrf
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body d-flex flex-wrap align-items-center gap-3 p-4">
+                <div class="rounded-3 bg-success-subtle text-success p-3">
+                    <i class="bi bi-person-check fs-4"></i>
+                </div>
+                <div>
+                    <div class="text-muted small">Peminjam</div>
+                    <div class="fw-semibold">{{ $borrower->nama }}</div>
+                    <div class="text-muted small">{{ $borrower->email }}</div>
+                </div>
+                <span class="badge text-bg-light border ms-md-auto">
+                    Identitas dari akun Staff yang sedang login
+                </span>
+            </div>
+        </div>
 
         {{-- INFORMASI KEPERLUAN --}}
         <div class="card border-0 shadow-sm mb-4">

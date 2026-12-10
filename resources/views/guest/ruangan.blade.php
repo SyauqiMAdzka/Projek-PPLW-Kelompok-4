@@ -19,11 +19,16 @@
             </p>
         </div>
 
-        <a href="{{ route('guest.dashboard') }}"
-           class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left me-1"></i>
-            Kembali ke Dashboard
-        </a>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('availability.ruangan') }}" class="btn btn-outline-success">
+                <i class="bi bi-calendar3 me-1"></i>
+                Lihat Ketersediaan
+            </a>
+            <a href="{{ route('guest.dashboard') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>
+                Kembali ke Dashboard
+            </a>
+        </div>
     </div>
 
     {{-- Information --}}

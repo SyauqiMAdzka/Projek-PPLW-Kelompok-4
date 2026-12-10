@@ -44,20 +44,6 @@
 @section('content')
 <div class="loan-page">
 
-    @if(session('success'))
-        <div class="alert alert-success loan-alert">
-            <i class="bi bi-check-circle me-2"></i>
-            {{ session('success') }}
-        </div>
-    @endif
-
-    @if(session('error'))
-        <div class="alert alert-danger loan-alert">
-            <i class="bi bi-exclamation-circle me-2"></i>
-            {{ session('error') }}
-        </div>
-    @endif
-
     <div class="loan-toolbar">
         <div>
             <h5>Daftar Pengajuan</h5>
@@ -109,7 +95,7 @@
                             <td>
                                 <span class="loan-date">
                                     <i class="bi bi-calendar3"></i>
-                                    {{ $item->tanggal_pengajuan }}
+                                    {{ \Carbon\Carbon::parse($item->tanggal_pengajuan)->format('d M Y, H:i') }}
                                 </span>
                             </td>
 

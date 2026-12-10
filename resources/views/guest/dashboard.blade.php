@@ -28,7 +28,7 @@
                         {{ auth()->user()->nama ?? 'Guest' }}
                     </h4>
                     <p class="text-muted mb-0">
-                        Selamat datang di Sistem Inventaris dan Reservasi Ruangan.
+                        Selamat datang di OffseT — Office Asset Tracker.
                     </p>
                 </div>
             </div>
@@ -58,7 +58,7 @@
     <div class="row g-3">
 
         {{-- Barang --}}
-        <div class="col-md-6">
+        <div class="col-md-4">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body p-4">
                     <div class="d-flex justify-content-between align-items-start mb-3">
@@ -88,7 +88,7 @@
         </div>
 
         {{-- Ruangan --}}
-        <div class="col-md-6">
+        <div class="col-md-4">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body p-4">
                     <div class="d-flex justify-content-between align-items-start mb-3">
@@ -111,6 +111,29 @@
                     <a href="{{ route('guest.ruangan') }}"
                        class="btn btn-outline-success w-100 mt-2">
                         Lihat Ruangan
+                        <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div class="rounded-3 bg-warning bg-opacity-10 text-warning p-3">
+                            <i class="bi bi-calendar3 fs-3"></i>
+                        </div>
+                        <span class="badge bg-light text-secondary">Ketersediaan</span>
+                    </div>
+
+                    <h5 class="fw-bold">Kalender Ruangan</h5>
+                    <p class="text-muted small">
+                        Lihat jadwal yang terpakai dan rentang waktu yang masih kosong tanpa melihat data pemesan.
+                    </p>
+
+                    <a href="{{ route('availability.ruangan') }}" class="btn btn-outline-success w-100 mt-2">
+                        Lihat Ketersediaan
                         <i class="bi bi-arrow-right ms-1"></i>
                     </a>
                 </div>

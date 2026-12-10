@@ -44,21 +44,12 @@
 @section('content')
 
 <div class="reservation-page">
-
-    {{-- Notifikasi --}}
-    @if(session('success'))
-        <div class="alert alert-success">
-            <i class="bi bi-check-circle me-2"></i>
-            {{ session('success') }}
+        <div class="d-flex justify-content-end mb-3">
+            <a href="{{ route('availability.ruangan') }}" class="btn btn-outline-success">
+                <i class="bi bi-calendar3 me-1"></i>
+                Lihat Kalender Ketersediaan
+            </a>
         </div>
-    @endif
-
-    @if(session('error'))
-        <div class="alert alert-danger">
-            <i class="bi bi-exclamation-circle me-2"></i>
-            {{ session('error') }}
-        </div>
-    @endif
 
     {{-- Ringkasan --}}
     <div class="reservation-summary">

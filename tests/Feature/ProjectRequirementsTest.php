@@ -159,8 +159,85 @@ class ProjectRequirementsTest extends TestCase
         $this->get(route('guest.dashboard'))->assertOk();
         $this->get(route('guest.barang'))->assertOk()->assertSee('Laptop Demo');
         $this->get(route('guest.ruangan'))->assertOk()->assertSee('Ruang Demo');
+        $this->get(route('availability.ruangan'))->assertOk();
         $this->get(route('admin.dashboard'))->assertRedirect(route('login'));
         $this->post('/guest/barang')->assertStatus(405);
+    }
+
+    public function test_authenticated_staff_identity_is_shown_on_the_loan_form(): void
+    {
+        $staff = $this->createUser('Staff');
+        $categoryId = $this->createCategory();
+        $this->createBarang($categoryId, 'BRG-001', 'Laptop Demo');
+
+        $this->actingAs($staff)
+            ->get(route('staff.peminjaman.create'))
+            ->assertOk()
+            ->assertSee($staff->nama)
+            ->assertSee($staff->email)
+            ->assertSee('Identitas dari akun Staff yang sedang login');
+    }
+
+    public function test_public_room_calendar_shows_free_time_without_private_reservation_data(): void
+    {
+        $staff = $this->createUser('Staff');
+        $roomId = DB::table('ruangan')->insertGetId([
+            'kode_ruangan' => 'R-001',
+            'nama_ruangan' => 'Ruang Demo',
+            'lokasi' => 'Lantai 1',
+            'kapasitas' => 10,
+            'fasilitas' => null,
+            'status' => 'Aktif',
+        ]);
+        $selectedDate = today()->addDay()->toDateString();
+
+        DB::table('reservasi_ruangan')->insert([
+            [
+                'user_id' => $staff->id,
+                'ruangan_id' => $roomId,
+                'tanggal' => $selectedDate,
+                'jam_mulai' => '09:00',
+                'jam_selesai' => '10:00',
+                'keperluan' => 'Rapat rahasia',
+                'status' => 'Menunggu',
+                'created_at' => now(),
+            ],
+            [
+                'user_id' => $staff->id,
+                'ruangan_id' => $roomId,
+                'tanggal' => $selectedDate,
+                'jam_mulai' => '10:00',
+                'jam_selesai' => '11:00',
+                'keperluan' => 'Reservasi yang ditolak',
+                'status' => 'Ditolak',
+                'created_at' => now(),
+            ],
+        ]);
+
+        $this->get(route('availability.ruangan', [
+            'ruangan_id' => $roomId,
+            'month' => substr($selectedDate, 0, 7),
+            'tanggal' => $selectedDate,
+        ]))
+            ->assertOk()
+            ->assertDontSee($staff->email)
+            ->assertDontSee('Rapat rahasia')
+            ->assertViewHas('selectedDay', fn ($day) => $day['free'] === [
+                ['start' => '08:00', 'end' => '09:00'],
+                ['start' => '10:00', 'end' => '17:00'],
+            ]);
+
+        $this->actingAs($staff)
+            ->get(route('staff.reservasi.create', [
+                'ruangan_id' => $roomId,
+                'tanggal' => $selectedDate,
+                'jam_mulai' => '08:00',
+                'jam_selesai' => '09:00',
+            ]))
+            ->assertOk()
+            ->assertSee('value="'.$selectedDate.'"', false)
+            ->assertSee('value="08:00"', false)
+            ->assertSee('value="09:00"', false);
     }
 
     public function test_master_lists_can_search_and_paginate_results(): void
@@ -268,6 +345,72 @@ class ProjectRequirementsTest extends TestCase
             ->assertViewHas('laporan', fn ($results) => $results->first()->jumlah_peminjaman === 1);
     }
 
+    public function test_admin_dashboard_displays_live_inventory_and_transaction_monitoring(): void
+    {
+        $admin = $this->createUser('Admin');
+        $staff = $this->createUser('Staff');
+        $categoryId = $this->createCategory();
+        $availableBarangId = $this->createBarang($categoryId, 'BRG-001', 'Laptop Demo');
+        DB::table('barang')->insert([
+            'kategori_id' => $categoryId,
+            'kode_barang' => 'BRG-002',
+            'nama_barang' => 'Printer Demo',
+            'stok_total' => 5,
+            'stok_tersedia' => 0,
+            'kondisi' => 'Rusak Ringan',
+        ]);
+        $peminjamanId = DB::table('peminjaman')->insertGetId([
+            'user_id' => $staff->id,
+            'tanggal_pengajuan' => now(),
+            'tanggal_pinjam' => today()->addDay(),
+            'tanggal_kembali' => today()->addDays(2),
+            'keperluan' => 'Presentasi',
+            'status' => 'Menunggu',
+        ]);
+        DB::table('detail_peminjaman')->insert([
+            'peminjaman_id' => $peminjamanId,
+            'barang_id' => $availableBarangId,
+            'jumlah' => 2,
+            'tanggal_pinjam' => today()->addDay(),
+            'tanggal_kembali' => today()->addDays(2),
+        ]);
+        $roomId = DB::table('ruangan')->insertGetId([
+            'kode_ruangan' => 'R-001',
+            'nama_ruangan' => 'Ruang Monitoring',
+            'lokasi' => 'Lantai 1',
+            'kapasitas' => 10,
+            'fasilitas' => null,
+            'status' => 'Aktif',
+        ]);
+        DB::table('reservasi_ruangan')->insert([
+            'user_id' => $staff->id,
+            'ruangan_id' => $roomId,
+            'tanggal' => today()->addDay(),
+            'jam_mulai' => '09:00',
+            'jam_selesai' => '10:00',
+            'keperluan' => 'Rapat',
+            'status' => 'Menunggu',
+            'created_at' => now(),
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Ruang Monitoring')
+            ->assertSee('Rusak Ringan')
+            ->assertSee($staff->nama)
+            ->assertViewHas('stats', fn (array $stats) => $stats['totalBarang'] === 2
+                && $stats['totalUnit'] === 15
+                && $stats['stokTersedia'] === 8
+                && $stats['stokHabis'] === 1
+                && $stats['peminjamanMenunggu'] === 1
+                && $stats['reservasiMenunggu'] === 1)
+            ->assertViewHas('latestPeminjaman', fn ($loans) => $loans->count() === 1
+                && $loans->first()->detailPeminjaman->first()->barang->nama_barang === 'Laptop Demo')
+            ->assertViewHas('latestReservasi', fn ($reservations) => $reservations->count() === 1
+                && $reservations->first()->ruangan->nama_ruangan === 'Ruang Monitoring');
+    }
+
     public function test_room_reservation_can_be_submitted_checked_for_conflicts_and_approved(): void
     {
         $staff = $this->createUser('Staff');
@@ -300,8 +443,9 @@ class ProjectRequirementsTest extends TestCase
             'status' => 'Menunggu',
         ]);
 
-        $this->post(route('staff.reservasi.store'), $reservation)
-            ->assertSessionHas('error');
+        $this->from(route('staff.reservasi.create'))
+            ->post(route('staff.reservasi.store'), $reservation)
+            ->assertSessionHasErrors('jam_mulai');
 
         $this->actingAs($admin)
             ->post(route('admin.reservasi.keputusan', $reservationId), [
@@ -319,5 +463,77 @@ class ProjectRequirementsTest extends TestCase
             'admin_id' => $admin->id,
             'keputusan' => 'Disetujui',
         ]);
+    }
+
+    public function test_room_reservation_rejects_times_outside_published_opening_hours(): void
+    {
+        $staff = $this->createUser('Staff');
+        $roomId = DB::table('ruangan')->insertGetId([
+            'kode_ruangan' => 'R-001',
+            'nama_ruangan' => 'Ruang Demo',
+            'lokasi' => 'Lantai 1',
+            'kapasitas' => 10,
+            'fasilitas' => null,
+            'status' => 'Aktif',
+        ]);
+        $request = [
+            'ruangan_id' => $roomId,
+            'tanggal' => today()->addDay()->toDateString(),
+            'jam_mulai' => '07:30',
+            'jam_selesai' => '08:30',
+            'keperluan' => 'Rapat',
+        ];
+
+        $this->actingAs($staff)
+            ->from(route('staff.reservasi.create'))
+            ->post(route('staff.reservasi.store'), $request)
+            ->assertRedirect(route('staff.reservasi.create'))
+            ->assertSessionHasErrors('jam_mulai');
+
+        $request['jam_mulai'] = '16:30';
+        $request['jam_selesai'] = '17:30';
+
+        $this->post(route('staff.reservasi.store'), $request)
+            ->assertSessionHasErrors('jam_selesai');
+
+        $this->assertDatabaseCount('reservasi_ruangan', 0);
+    }
+
+    public function test_room_calendar_and_submission_exclude_elapsed_times_today(): void
+    {
+        $this->travelTo(today()->setTime(14, 30));
+        $staff = $this->createUser('Staff');
+        $roomId = DB::table('ruangan')->insertGetId([
+            'kode_ruangan' => 'R-001',
+            'nama_ruangan' => 'Ruang Demo',
+            'lokasi' => 'Lantai 1',
+            'kapasitas' => 10,
+            'fasilitas' => null,
+            'status' => 'Aktif',
+        ]);
+        $date = today()->toDateString();
+
+        $this->get(route('availability.ruangan', [
+            'ruangan_id' => $roomId,
+            'month' => today()->format('Y-m'),
+            'tanggal' => $date,
+        ]))
+            ->assertOk()
+            ->assertViewHas('selectedDay', fn ($day) => $day['free'] === [
+                ['start' => '14:31', 'end' => '17:00'],
+            ]);
+
+        $this->actingAs($staff)
+            ->from(route('staff.reservasi.create'))
+            ->post(route('staff.reservasi.store'), [
+                'ruangan_id' => $roomId,
+                'tanggal' => $date,
+                'jam_mulai' => '14:30',
+                'jam_selesai' => '15:00',
+                'keperluan' => 'Rapat',
+            ])
+            ->assertSessionHasErrors('jam_mulai');
+
+        $this->assertDatabaseCount('reservasi_ruangan', 0);
     }
 }

@@ -10,7 +10,7 @@
         content="width=device-width, initial-scale=1.0"
     >
 
-    <title>Inventora - Staff Dashboard</title>
+    <title>Dashboard Staff | OffseT — Office Asset Tracker</title>
 
     @vite([
         'resources/css/dashboard.css',
@@ -35,7 +35,8 @@
 
             <div>
 
-                <h2>Inventora</h2>
+                <h2>OffseT</h2>
+                <span>Office Asset Tracker</span>
 
                 <span>Staff Office</span>
 

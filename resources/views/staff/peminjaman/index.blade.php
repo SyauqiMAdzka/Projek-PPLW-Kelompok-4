@@ -25,29 +25,6 @@
         </a>
     </div>
 
-    {{-- NOTIFIKASI --}}
-    @if(session('success'))
-        <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm">
-            <i class="bi bi-check-circle-fill me-2"></i>
-            {{ session('success') }}
-
-            <button type="button"
-                    class="btn-close"
-                    data-bs-dismiss="alert"></button>
-        </div>
-    @endif
-
-    @if(session('error'))
-        <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm">
-            <i class="bi bi-exclamation-circle-fill me-2"></i>
-            {{ session('error') }}
-
-            <button type="button"
-                    class="btn-close"
-                    data-bs-dismiss="alert"></button>
-        </div>
-    @endif
-
     {{-- INFORMASI JUMLAH --}}
     <div class="row g-3 mb-4">
         <div class="col-md-6">
@@ -143,11 +120,11 @@
                                     {{-- TANGGAL PENGAJUAN --}}
                                     <td>
                                         <div class="fw-semibold">
-                                            {{ \Carbon\Carbon::parse($item->tanggal_pengajuan)->format('d M Y') }}
+                                            {{ \Carbon\Carbon::parse($item->tanggal_pengajuan)->format('d M Y, H:i') }}
                                         </div>
 
                                         <small class="text-muted">
-                                            Pengajuan
+                                            Diajukan oleh {{ auth()->user()->nama }}
                                         </small>
                                     </td>
 

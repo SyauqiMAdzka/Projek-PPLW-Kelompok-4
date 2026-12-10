@@ -49,31 +49,6 @@
         Kembali ke Daftar Peminjaman
     </a>
 
-    @if(session('error'))
-        <div class="alert alert-danger loan-alert">
-            <i class="bi bi-exclamation-circle me-2"></i>
-            {{ session('error') }}
-        </div>
-    @endif
-
-    @if(session('success'))
-        <div class="alert alert-success loan-alert">
-            <i class="bi bi-check-circle me-2"></i>
-            {{ session('success') }}
-        </div>
-    @endif
-
-    @if($errors->any())
-        <div class="alert alert-danger loan-alert">
-            <strong>Periksa kembali input berikut:</strong>
-            <ul class="mb-0 mt-2">
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
     {{-- INFORMASI UTAMA --}}
     <div class="loan-detail-card">
         <div class="loan-detail-heading">
@@ -118,7 +93,7 @@
                 <span class="loan-info-label">
                     <i class="bi bi-calendar-plus"></i> Tanggal Pengajuan
                 </span>
-                <strong>{{ $peminjaman->tanggal_pengajuan }}</strong>
+                <strong>{{ \Carbon\Carbon::parse($peminjaman->tanggal_pengajuan)->format('d M Y, H:i') }}</strong>
             </div>
 
             <div class="loan-info-item">
@@ -392,7 +367,9 @@
                         @endphp
 
                         @if($jumlahBelumDikembalikan > 0)
-                            @php($fieldIndex = $serahIndex . '_' . $detailIndex)
+                            @php
+                                $fieldIndex = $serahIndex . '_' . $detailIndex;
+                            @endphp
 
                             <div class="loan-return-item">
                                 <div class="loan-return-item-heading">
@@ -469,7 +446,7 @@
                 <div class="loan-history-item">
                     <div class="loan-history-item-heading">
                         <div>
-                            <strong>{{ $serahTerima->tanggal_serah }}</strong>
+                            <strong>{{ \Carbon\Carbon::parse($serahTerima->tanggal_serah)->format('d M Y, H:i') }}</strong>
                             <span>Dicatat oleh {{ $serahTerima->admin->nama }}</span>
                         </div>
                         <i class="bi bi-box-arrow-up-right"></i>
@@ -507,7 +484,7 @@
                 <div class="loan-history-item">
                     <div class="loan-history-item-heading">
                         <div>
-                            <strong>{{ $pengembalian->tanggal_pengembalian }}</strong>
+                            <strong>{{ \Carbon\Carbon::parse($pengembalian->tanggal_pengembalian)->format('d M Y, H:i') }}</strong>
                             <span>Dicatat oleh {{ $pengembalian->admin->nama }}</span>
                         </div>
                         <i class="bi bi-box-arrow-in-down"></i>
@@ -523,9 +500,17 @@
                                 <span>
                                     {{ $detail->detailSerahTerima->detailPeminjaman->barang->nama_barang }}
                                 </span>
+                                @php
+                                    $conditionClass = match ($detail->kondisi_kembali) {
+                                        'Baik' => 'text-bg-success',
+                                        'Rusak Ringan' => 'text-bg-warning',
+                                        'Rusak Berat', 'Hilang' => 'text-bg-danger',
+                                        default => 'text-bg-secondary',
+                                    };
+                                @endphp
                                 <strong>
                                     {{ $detail->jumlah_dikembalikan }} unit
-                                    ({{ $detail->kondisi_kembali }})
+                                    <span class="badge {{ $conditionClass }}">{{ $detail->kondisi_kembali }}</span>
                                 </strong>
                             </li>
                         @endforeach

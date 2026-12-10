@@ -1,4 +1,4 @@
-# Sistem Inventaris, Peminjaman Barang, dan Reservasi Ruangan
+# OffseT — Office Asset Tracker
 
 Aplikasi web Laravel untuk mengelola inventaris kantor, pengajuan dan persetujuan
 peminjaman barang, serah-terima dan pengembalian barang, serta reservasi ruangan.
@@ -64,7 +64,29 @@ status keseluruhannya tercermin pada status header peminjaman.
    kondisi dalam satu pengiriman. Hanya barang berkondisi Baik yang menambah
    stok tersedia kembali.
 5. **T5 Reservasi ruangan:** Staff mengajukan ruangan dan rentang waktu; jadwal
-   bentrok ditolak dan Admin memberikan keputusan.
+   bentrok ditolak dan Admin memberikan keputusan. Jam reservasi dibatasi
+   pukul 08.00–17.00; pengajuan Menunggu dan Disetujui sama-sama menahan slot.
+
+### Kemudahan akses
+
+- QR pada dashboard Staff membuka formulir peminjaman. QR hanya berisi tautan
+  ke route Staff yang dilindungi middleware; pemohon harus login. Nama dan email
+  peminjam ditampilkan dari sesi akun aktif dan tidak dapat diubah dari form.
+- QR menggunakan URL lengkap dari aplikasi. Untuk pemindaian HP setelah deploy,
+  atur `APP_URL` ke alamat domain HTTPS yang bisa diakses publik/dari jaringan
+  perangkat. Buat ulang cache konfigurasi sesudah mengubah environment. QR tidak
+  dapat membuka aplikasi yang hanya berjalan pada `localhost` komputer lain.
+- Kalender publik tersedia di `/ketersediaan-ruangan` untuk Guest, Staff, dan
+  Admin. Kalender menampilkan rentang waktu kosong/terpakai untuk ruangan aktif
+  sampai 90 hari ke depan tanpa nama pemesan atau keperluannya.
+- Form login dan registrasi menggunakan layout responsif yang sejalan dengan
+  tema inventaris. Halaman tes/OTP/preview developer tidak dipublikasikan sebagai
+  route aplikasi.
+- Histori peminjaman menampilkan pelaku dan waktu kejadian; rincian barang
+  merangkum jumlah diminta, diserahkan, dikembalikan, dan status prosesnya.
+- Dashboard Admin menghitung ringkasan barang/stok, peminjaman dan reservasi
+  menunggu, status transaksi, kondisi barang, serta menampilkan lima aktivitas
+  terbaru dari database saat halaman dibuka.
 
 ## Peta requirement ke kode
 
@@ -78,14 +100,16 @@ status keseluruhannya tercermin pada status header peminjaman.
 | M2 Kategori Barang | `database/migrations/2026_11_28_153026_create_kategori_barang_table.php`, `app/Models/KategoriBarang.php`, `app/Http/Controllers/KategoriBarangController.php`, `resources/views/admin/kategori/` | CRUD, validasi, pencarian, pagination, dan pencegahan hapus kategori yang masih dipakai barang. |
 | M3 Ruangan | `database/migrations/2026_11_28_153152_create_ruangan_table.php`, `app/Models/Ruangan.php`, `app/Http/Controllers/RuanganController.php`, `resources/views/admin/ruangan/` | CRUD, validasi, pencarian, pagination, dan perlindungan riwayat reservasi. |
 | T1/T2/T3/T4 peminjaman | `app/Http/Controllers/PeminjamanController.php`, `database/migrations/2026_11_28_153259_create_peminjaman_table.php`, `database/migrations/2026_11_30_000001_add_schedule_to_detail_peminjaman_table.php` | Mengelola header-detail, status, jadwal tiap barang, keputusan, serah-terima, pengembalian, stok, dan histori. |
-| T5 reservasi ruangan | `app/Http/Controllers/ReservasiRuanganController.php`, `database/migrations/2026_11_28_154005_create_reservasi_ruangan_table.php`, `database/migrations/2026_11_28_154108_create_persetujuan_reservasi_table.php` | Menyimpan pemohon dan waktu, mencegah bentrok jadwal, serta mencatat keputusan Admin. |
+| QR peminjaman Staff | `resources/views/staff/dashboard.blade.php`, `resources/js/app.js`, `app/Http/Controllers/PeminjamanController.php` | QR menuju form yang hanya dapat dibuka Staff login; identitas peminjam berasal dari sesi, tidak dibawa dalam QR. |
+| Kalender ketersediaan ruangan | `app/Http/Controllers/ReservasiRuanganController.php`, `resources/views/reservasi/ketersediaan.blade.php`, `routes/web.php` | Menampilkan tanggal dan rentang kosong/terpakai pada 08.00–17.00 untuk 90 hari ke depan tanpa membocorkan pemesan. |
+| T5 reservasi ruangan | `app/Http/Controllers/ReservasiRuanganController.php`, `database/migrations/2026_11_28_154005_create_reservasi_ruangan_table.php`, `database/migrations/2026_11_28_154108_create_persetujuan_reservasi_table.php` | Menyimpan pemohon dan waktu, membatasi jam operasional, mencegah bentrok jadwal, serta mencatat keputusan Admin. |
 | Laporan Query Builder | `app/Http/Controllers/LaporanController.php`, `resources/views/admin/laporan/inventaris.blade.php` | Menggabungkan barang, kategori, detail, dan header peminjaman; menghitung jumlah peminjaman dan unit yang diminta. |
 | Seeder dan data demo | `database/seeders/DatabaseSeeder.php`, `database/seeders/InitialDataSeeder.php` | Menyiapkan role, akun Admin/Staff, kategori, barang, dan ruangan awal. |
 | Primary key, foreign key, relasi Eloquent, dan `$fillable` | `database/migrations/`, `app/Models/` | Migration membentuk struktur relasional; model menyediakan relasi dan membatasi mass assignment. |
 | Validasi server-side dan transaksi atomik | `app/Http/Controllers/BarangController.php`, `app/Http/Controllers/KategoriBarangController.php`, `app/Http/Controllers/RuanganController.php`, `app/Http/Controllers/PeminjamanController.php`, `app/Http/Controllers/ReservasiRuanganController.php` | Memvalidasi request; proses peminjaman dan reservasi menggunakan transaksi database sesuai kebutuhan. |
 | CSRF pada form | `resources/views/auth/`, `resources/views/admin/`, `resources/views/staff/` | Form yang mengubah data memakai token `@csrf`; validasi tetap dilakukan di controller. |
 | Pengujian otomatis | `tests/Feature/PeminjamanSubmissionTest.php`, `tests/Feature/ProjectRequirementsTest.php` | Memeriksa alur T1-T5, RBAC, Guest, pencarian/pagination, laporan, dan validasi utama. |
-| Layout dan dashboard role | `resources/views/layout.blade.php`, `resources/views/layouts/app.blade.php`, `resources/views/admin/dashboard.blade.php`, `resources/views/staff/dashboard.blade.php`, `resources/views/guest/` | `layout` adalah shell HTML bersama; `layouts.app` kompatibilitas untuk view lama dan mewarisi shell utama. |
+| Layout dan dashboard role | `resources/views/layout.blade.php`, `resources/views/layouts/app.blade.php`, `resources/views/layouts/guest.blade.php`, `resources/views/auth/`, `resources/views/admin/dashboard.blade.php`, `resources/views/staff/dashboard.blade.php`, `resources/views/guest/` | `layout` adalah shell HTML bersama; halaman autentikasi memakai layout responsif; `layouts.app` kompatibilitas untuk view lama dan mewarisi shell utama. |
 | ERD dan dokumentasi | Bagian ERD pada README ini | Menampilkan tabel, PK, FK, dan relasi utama aplikasi. |
 
 ## ERD
@@ -272,21 +296,23 @@ Jalankan pengujian otomatis:
 php artisan test
 ```
 
-Pemeriksaan terakhir untuk perubahan requirement ini: **26 tes lulus, 162
-assertion**; `php artisan view:cache` juga berhasil. Suite menggunakan SQLite
-in-memory dan belum memvalidasi migration pada PostgreSQL.
+Suite menggunakan SQLite in-memory untuk menguji aturan aplikasi dan belum
+memvalidasi migration pada PostgreSQL. Jalankan ulang `php artisan test`,
+`php artisan view:cache`, dan `npm run build` setelah melakukan perubahan.
 
 Alur demo yang disarankan:
 
-1. Buka `/guest/dashboard` tanpa login; lihat barang dan ruangan, lalu pastikan
-   tidak ada operasi tulis Guest.
-2. Login sebagai Staff; ajukan satu peminjaman dengan beberapa barang/jadwal.
+1. Buka `/guest/dashboard` tanpa login; lihat barang, ruangan, dan kalender
+   ketersediaan. Pastikan jadwal kalender tidak menampilkan identitas pemesan.
+2. Login sebagai Staff; pindai QR pada dashboard (atau buka formulir langsung),
+   periksa identitas terisi dari akun, lalu ajukan beberapa barang/jadwal.
 3. Login sebagai Admin; setujui atau tolak pengajuan dan perlihatkan catatan.
 4. Lakukan serah-terima sebagian; tunjukkan stok berkurang.
 5. Kembalikan barang dengan lebih dari satu kondisi; tunjukkan stok hanya
-   bertambah untuk kondisi Baik dan histori tetap tersimpan.
-6. Sebagai Staff, ajukan dua reservasi pada slot sama; pengajuan bentrok harus
-   ditolak. Sebagai Admin, putuskan reservasi.
+   bertambah untuk kondisi Baik, status jumlah per barang, dan histori pelaku/waktu.
+6. Sebagai Staff, pilih rentang waktu kosong dari kalender lalu ajukan reservasi.
+   Coba jadwal bentrok atau di luar pukul 08.00–17.00; pengajuan harus ditolak.
+   Sebagai Admin, putuskan reservasi.
 7. Buka laporan inventaris untuk melihat agregasi peminjaman per barang.
 8. Uji akses langsung ke route Admin menggunakan akun Staff; server harus
    mengembalikan 403.

@@ -56,8 +56,13 @@
             <div class="col-md-4">
                 <div class="text-muted small mb-1">Tanggal Pengajuan</div>
                 <div class="fw-semibold">
-                    {{ \Carbon\Carbon::parse($peminjaman->tanggal_pengajuan)->format('d M Y') }}
+                    {{ \Carbon\Carbon::parse($peminjaman->tanggal_pengajuan)->format('d M Y, H:i') }}
                 </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="text-muted small mb-1">Diajukan oleh</div>
+                <div class="fw-semibold">{{ $peminjaman->user->nama }}</div>
             </div>
 
             <div class="col-md-4">
@@ -101,8 +106,8 @@
                 </div>
 
                 <p class="text-muted small mb-3">
-                    Pengajuan dibuat pada
-                    {{ \Carbon\Carbon::parse($peminjaman->tanggal_pengajuan)->format('d M Y H:i') }}.
+                    Diajukan oleh <strong>{{ $peminjaman->user->nama }}</strong> pada
+                    {{ \Carbon\Carbon::parse($peminjaman->tanggal_pengajuan)->format('d M Y pukul H:i') }}.
                 </p>
 
                 <div class="table-responsive">
@@ -110,17 +115,38 @@
                         <thead class="table-light">
                             <tr>
                                 <th>Barang</th>
-                                <th>Jumlah</th>
+                                <th>Diminta</th>
+                                <th>Diserahkan</th>
+                                <th>Dikembalikan</th>
+                                <th>Status Barang</th>
                                 <th>Jadwal Peminjaman</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach($peminjaman->detailPeminjaman as $detail)
+                                @php
+                                    $jumlahDiserahkan = $detail->detailSerahTerima->sum('jumlah_diserahkan');
+                                    $jumlahDikembalikan = $detail->detailSerahTerima->sum(
+                                        fn ($serahTerima) => $serahTerima->detailPengembalian->sum('jumlah_dikembalikan')
+                                    );
+                                    $statusBarang = match (true) {
+                                        $peminjaman->status === 'Ditolak' => 'Ditolak',
+                                        $jumlahDiserahkan === 0 && $peminjaman->status === 'Menunggu' => 'Menunggu persetujuan',
+                                        $jumlahDiserahkan === 0 => 'Menunggu serah-terima',
+                                        $jumlahDikembalikan >= $jumlahDiserahkan && $jumlahDiserahkan >= $detail->jumlah => 'Selesai',
+                                        $jumlahDikembalikan > 0 => 'Pengembalian sebagian',
+                                        $jumlahDiserahkan < $detail->jumlah => 'Serah-terima sebagian',
+                                        default => 'Sedang dipinjam',
+                                    };
+                                @endphp
                                 <tr>
                                     <td class="fw-semibold">
                                         {{ $detail->barang->nama_barang }}
                                     </td>
                                     <td>{{ $detail->jumlah }} unit</td>
+                                    <td>{{ $jumlahDiserahkan }} / {{ $detail->jumlah }} unit</td>
+                                    <td>{{ $jumlahDikembalikan }} / {{ $jumlahDiserahkan }} unit</td>
+                                    <td><span class="badge text-bg-light border">{{ $statusBarang }}</span></td>
                                     <td>
                                         {{ \Carbon\Carbon::parse($detail->tanggal_pinjam)->format('d M Y') }}
                                         <span class="text-muted">sampai</span>
@@ -316,7 +342,15 @@
                                                 {{ $detail->detailSerahTerima->detailPeminjaman->barang->nama_barang }}
                                             </td>
                                             <td>{{ $detail->jumlah_dikembalikan }} unit</td>
-                                            <td>{{ $detail->kondisi_kembali }}</td>
+                                            @php
+                                                $conditionClass = match ($detail->kondisi_kembali) {
+                                                    'Baik' => 'text-bg-success',
+                                                    'Rusak Ringan' => 'text-bg-warning',
+                                                    'Rusak Berat', 'Hilang' => 'text-bg-danger',
+                                                    default => 'text-bg-secondary',
+                                                };
+                                            @endphp
+                                            <td><span class="badge {{ $conditionClass }}">{{ $detail->kondisi_kembali }}</span></td>
                                         </tr>
                                     @endforeach
                                 </tbody>

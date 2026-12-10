@@ -1,10 +1,10 @@
 @extends('layout')
 
-@section('title', 'Sistem Inventaris')
+@section('title', 'OffseT')
 
 @section('content')
 <div class="p-4 p-md-5 bg-white rounded shadow-sm">
-    <h1>Sistem Inventaris dan Peminjaman Barang</h1>
+    <h1>OffseT <span class="text-muted">Office Asset Tracker</span></h1>
     <p class="lead">
         Lihat informasi inventaris barang dan reservasi ruangan, atau login untuk
         mengelola transaksi sesuai role.

@@ -13,11 +13,6 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('guest.dashboard'));
 
-Route::get('/test-frontend', fn () => '<h1>Frontend berhasil!</h1>')
-    ->name('frontend.preview');
-Route::view('/verification', 'auth.verification')->name('verification');
-Route::view('/test', 'auth.verification')->name('test');
-
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])
         ->name('login');
@@ -43,13 +38,8 @@ Route::prefix('guest')->group(function () {
         ->name('guest.ruangan');
 });
 
-Route::middleware(['auth', 'role:Admin'])
-    ->get('/preview/admin', [DashboardController::class, 'adminIndex'])
-    ->name('preview.admin');
-
-Route::middleware(['auth', 'role:Staff'])
-    ->get('/preview/staff', [DashboardController::class, 'staffIndex'])
-    ->name('preview.staff');
+Route::get('/ketersediaan-ruangan', [ReservasiRuanganController::class, 'availability'])
+    ->name('availability.ruangan');
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])
@@ -60,9 +50,8 @@ Route::middleware('auth')->group(function () {
     })->name('dashboard');
 
     Route::middleware('role:Admin')->prefix('admin')->group(function () {
-        Route::get('/dashboard', function () {
-            return view('admin.dashboard');
-        })->name('admin.dashboard');
+        Route::get('/dashboard', [DashboardController::class, 'adminIndex'])
+            ->name('admin.dashboard');
 
         Route::resource('barang', BarangController::class);
         Route::resource('kategori-barang', KategoriBarangController::class)

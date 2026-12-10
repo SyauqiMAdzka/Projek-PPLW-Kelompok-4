@@ -7,6 +7,70 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (!wrapper) return;
 
+    const menuSearch = document.getElementById('sidebarMenuSearch');
+    const menuList = document.getElementById('sidebarMenuList');
+    const noMenuResults = document.getElementById('sidebarSearchEmpty');
+
+    if (menuSearch && menuList && noMenuResults) {
+        const menuItems = Array.from(menuList.querySelectorAll('.menu-item'));
+        const menuLabels = Array.from(menuList.querySelectorAll('.menu-label'));
+
+        function filterMenus() {
+            const query = menuSearch.value.trim().toLocaleLowerCase('id');
+            const matchingItems = menuItems.filter(function (item) {
+                const matches = item.textContent.trim().toLocaleLowerCase('id').includes(query);
+                item.hidden = !matches;
+                return matches;
+            });
+
+            menuLabels.forEach(function (label) {
+                if (!query) {
+                    label.hidden = false;
+                    return;
+                }
+
+                let sibling = label.nextElementSibling;
+                let hasVisibleMenuItem = false;
+
+                while (sibling && !sibling.classList.contains('menu-label')) {
+                    if (sibling.classList.contains('menu-item') && !sibling.hidden) {
+                        hasVisibleMenuItem = true;
+                        break;
+                    }
+
+                    sibling = sibling.nextElementSibling;
+                }
+
+                label.hidden = !hasVisibleMenuItem;
+            });
+
+            noMenuResults.hidden = matchingItems.length > 0;
+            return matchingItems;
+        }
+
+        menuSearch.addEventListener('input', filterMenus);
+        menuSearch.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                menuSearch.value = '';
+                filterMenus();
+                return;
+            }
+
+            if (event.key === 'Enter') {
+                const query = menuSearch.value.trim().toLocaleLowerCase('id');
+                const matchingItems = filterMenus();
+                const exactMatch = matchingItems.find(function (item) {
+                    return item.textContent.trim().toLocaleLowerCase('id') === query;
+                });
+                const target = exactMatch || (matchingItems.length === 1 ? matchingItems[0] : null);
+
+                if (target) {
+                    window.location.assign(target.href);
+                }
+            }
+        });
+    }
+
     // =====================================
     // SIDEBAR COLLAPSE DESKTOP
     // =====================================
