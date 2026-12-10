@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>@yield('title', 'Office Inventory')</title>
+    <title>@yield('title', 'OffseT') | OffseT — Office Asset Tracker</title>
 
     @vite([
         'resources/css/app.css',
@@ -14,7 +14,7 @@
     ])
 </head>
 
-<body>
+<body class="auth-document">
 
     @yield('content')
 

@@ -9,19 +9,19 @@ return new class extends Migration
     /**
      * Run the migrations.
      */
-   public function up() {
-    Schema::create('roles', function (Blueprint $table) {
-        $table->id(); // Otomatis menjadi BIGSERIAL (Primary Key)
-        $table->string('nama_role', 100);
-        $table->timestamps();
-    });
-}
+    public function up(): void
+    {
+        Schema::create('transaksi_inventaris', function (Blueprint $table) {
+            $table->id();
+            $table->timestamps();
+        });
+    }
 
     /**
      * Reverse the migrations.
      */
     public function down(): void
     {
-        Schema::dropIfExists('roles');
+        Schema::dropIfExists('transaksi_inventaris');
     }
 };
